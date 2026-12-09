@@ -112,7 +112,7 @@ export function montosCompra(g: Movimiento[], ajenos: ItemLista[]): { total: str
 }
 
 /** Un renglón de una compra: un gasto tuyo o algo que compró otro miembro de la lista (solo para ver). */
-interface Renglon {
+export interface Renglon {
   id: string
   nombre: string
   marca: string
