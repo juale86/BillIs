@@ -43,6 +43,24 @@ test('las cuotas aparecen solo con tarjeta de crédito', async () => {
   await expect.element(pantalla.getByText('3 cuotas de $ 500,00')).toBeVisible()
 })
 
+test('el valor de la cuota calcula el total financiado y el interés, y se guarda repartido entre los productos', async () => {
+  const { pantalla, onPagado } = await abrir(compra())
+  await pantalla.getByRole('combobox', { name: 'Método de pago' }).selectOptions('Visa')
+  await pantalla.getByRole('textbox', { name: 'Cuotas' }).fill('3')
+  await pantalla.getByRole('textbox', { name: 'Valor de cada cuota' }).fill('600')
+  await expect.element(pantalla.getByRole('textbox', { name: 'Total financiado' })).toHaveValue('1.800')
+  await expect.element(pantalla.getByText(/interés 20%/)).toBeVisible()
+
+  await pantalla.getByRole('button', { name: 'Confirmar pago' }).click()
+  await expect.poll(() => onPagado.mock.calls[0]?.[0]).toBeDefined()
+  expect(plano(onPagado.mock.calls[0][0])).toBe('Pagado $ 1.800,00 con Visa en 3 cuotas')
+  const porProducto = Object.fromEntries((await guardados()).map((g) => [g.descripcion, [g.totalCent, g.cuotas]]))
+  expect(porProducto).toEqual({
+    Pan: [120000, { cantidad: 3, precioContadoCent: 100000 }],
+    Queso: [60000, { cantidad: 3, precioContadoCent: 50000 }],
+  })
+})
+
 test('una compra en dólares también se paga en cuotas', async () => {
   const { pantalla, onPagado } = await abrir([mov({ descripcion: 'Auriculares', totalCent: 30000, moneda: 'USD' })])
   await pantalla.getByRole('combobox', { name: 'Método de pago' }).selectOptions('Visa')

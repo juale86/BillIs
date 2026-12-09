@@ -1074,6 +1074,19 @@ button.barra-fila {
 .version {
   padding: 4px 0 8px;
 }
+/* Donación: discreta, al pie de Ajustes. */
+.donar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 16px;
+}
+.donar a.secundario {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 
 /* ---------- Cancelar, lupa con testigo ---------- */
 .acciones .cancelar {

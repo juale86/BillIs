@@ -83,6 +83,7 @@ Enteros en centavos. Se muestran con `Intl` `es-AR` ($ 1.234,56).
 - Desde 1.8.3 **todo gasto nuevo** es parte de la compra en curso (con o sin lugar): guardar nunca la cierra; el lugar se repite y los gastos quedan agrupados. Si cambia el lugar, empieza otra compra.
 - El formulario de alta no pide método de pago, cuotas, pagador ni "Mi parte": hasta pagar, el gasto queda con el último pagador y "Todo".
 - Mientras hay una compra abierta aparece **"Pagar $total"** al lado del +. Abre el ticket como formulario: **método de pago + cuotas, pagador, Mi parte y Compartido con**, una vez para todos los gastos, y se cierra la compra.
+- **Interés de las cuotas** (desde 1.33): con 2 cuotas o más, Pagar ofrece **Total financiado** y **Valor de cada cuota**; se escribe uno y se calcula el otro, y abajo dice "6 cuotas de $ 165.000,00 · interés 16,5% ($ 140.000,00)". Vacíos, las cuotas van sin interés. El interés se reparte entre los productos según lo que vale cada uno (centavos sueltos al último): cada gasto guarda el total financiado en `totalCent` y el del ticket en `cuotas.precioContadoCent` (`conInteres` en `lib/cuotas.ts`). El ticket muestra los precios sin interés; tu parte, las deudas y el aviso usan lo financiado. Volver a una cuota (o a efectivo) devuelve el precio de contado. Solo con una moneda en el ticket.
 - Tampoco aparecen al **editar** un gasto: se corrigen para toda la compra tocando su **Total** en Movimientos, que abre el mismo formulario de Pagar ("Guardar cambios").
 - En Movimientos cada compra, terminada o en curso, tiene su propio **Total** al pie con el método, las cuotas, quién pagó y tu parte. Un gasto sin compra (datos viejos) cuenta como compra de un ítem.
 - Si no se paga, la compra se cierra sola tras 2 h sin actividad.
@@ -211,10 +212,9 @@ Gastos recurrentes sin fin, gráficos y sincronización de gastos entre teléfon
 
 ## Decidido, para hacer (2026-12-09)
 
-Hecho en 1.28: número de factura opcional y editar las cuotas que siguen de una factura (ver "Facturas por pagar"). Hecho en 1.29: orden de los grupos desde Ajustes (ver "Grupos de compra") y precios anteriores de un producto en el formulario (ver "Formulario de gasto"). Hecho en 1.30: agregar cualquier moneda con su cotización de hoy (ver "Medios de pago, monedas y etiquetas"). Hecho en 1.32: **Solo ver** al aprobar (ver "Listas de compras compartidas") y **cuotas en cualquier moneda** (ver "Formulario de gasto").
+Hecho en 1.28: número de factura opcional y editar las cuotas que siguen de una factura (ver "Facturas por pagar"). Hecho en 1.29: orden de los grupos desde Ajustes (ver "Grupos de compra") y precios anteriores de un producto en el formulario (ver "Formulario de gasto"). Hecho en 1.30: agregar cualquier moneda con su cotización de hoy (ver "Medios de pago, monedas y etiquetas"). Hecho en 1.32: **Solo ver** al aprobar (ver "Listas de compras compartidas") y **cuotas en cualquier moneda** (ver "Formulario de gasto"). Hecho en 1.33: **interés al pagar en cuotas** (ver "Compra y Pagar"). Hecho en 1.34: **donaciones** con Cafecito, un botón "☕ Invitar un cafecito" al pie de Ajustes, arriba de la versión (`.donar`), que abre cafecito.app/juale6125 en otra pestaña. Sin alias en el código (mostraría nombre y CUIT) ni anuncios.
 
-- **Interés al pagar un ticket en cuotas** en Pagar (hoy se reparten sin interés; en el formulario de un gasto suelto ya se puede).
-- **Donaciones** con Cafecito o Mercado Pago.
+No queda nada decidido sin hacer: lo que sigue sale de "Pendientes para charlar".
 
 ## Pendientes para charlar
 

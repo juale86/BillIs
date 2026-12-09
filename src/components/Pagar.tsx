@@ -3,7 +3,9 @@ import { pedirTexto } from '../lib/dialogos'
 import { db, normalizar, personaPorNombre } from '../db/db'
 import type { Id, ModoParte, Moneda, Movimiento, Parte } from '../db/types'
 import type { Datos } from '../lib/datos'
-import { fmt } from '../lib/money'
+import { conMiles, fmt, montoAInput } from '../lib/money'
+import { conInteres, contadoDe, contadoTotal, financiadoDe, type Interes } from '../lib/cuotas'
+import { CamposInteres } from './CamposInteres'
 import { ahora } from '../lib/fecha'
 import { miParte } from '../lib/promo'
 import { cerrarSesion, guardarPagador, ultimoPagador } from '../lib/sesion'
@@ -50,7 +52,6 @@ const OTRA = '\u0000otra'
 export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Props) {
   const [metodoId, setMetodoId] = useState<Id | ''>(() => gastos.find((g) => g.metodoPagoId)?.metodoPagoId ?? '')
   const [ocupado, setOcupado] = useState(false)
-  const total = textoTotal(totalCompra(gastos))
   const [nuevoMetodo, setNuevoMetodo] = useState(false)
   // Las cuotas, en cualquier moneda, solo con tarjeta de crédito
   // (o si la compra ya las tenía sin método, como las cargadas antes de 1.27).
@@ -60,6 +61,19 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
   const conCuotas = gastos.length > 0 && (aceptaCuotas(metodo) || (!metodoId && teniaCuotas))
   const n = conCuotas ? Math.max(1, Math.round(Number(cuotas) || 1)) : 1
   const nombreDeMetodo = (m: (typeof datos.metodos)[number]) => nombreMetodo(m, datos.personas, datos.yo?.id)
+  // Interés: se escribe el total financiado o el valor de la cuota (solo si la compra es de una moneda).
+  // Al corregir un pago con interés arranca con el total financiado que tenía.
+  const unaMoneda = new Set(gastos.map((g) => g.moneda)).size === 1
+  const [interes, setInteres] = useState<Interes>(() => ({
+    campo: 'total',
+    texto: gastos.some((g) => g.cuotas?.precioContadoCent) ? conMiles(montoAInput(gastos.reduce((t, g) => t + g.totalCent, 0))) : '',
+  }))
+  const financiado = n > 1 && unaMoneda ? financiadoDe(interes, n) : null
+  const nuevos = conInteres(gastos, n, financiado)
+  // El ticket (sin interés) y lo que se paga (con interés, si hay).
+  const total = textoTotal(totalCompra(gastos.map((g) => ({ ...g, totalCent: contadoDe(g) }))))
+  const porMoneda = totalCompra(gastos.map((g, i) => ({ ...g, totalCent: nuevos[i].totalCent })))
+  const pagado = textoTotal(porMoneda)
   const nombreYo = datos.yo?.nombre ?? 'Yo'
   // Una factura por pagar se paga como una compra en curso: el botón confirma y deja de estar por pagar.
   const porPagar = gastos.some((g) => g.porPagar)
@@ -97,7 +111,6 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
   const parte: Parte =
     parteModo === 'pct' ? { modo: 'pct', pct: Math.min(100, Math.max(0, Number(partePct) || 0)) } : { modo: parteModo }
   // Lo que te toca y lo que le toca al otro, por moneda.
-  const porMoneda = totalCompra(gastos)
   const mio = porMoneda.map(([m, c]) => [m, miParte(c, parte)] as [Moneda, number])
   const delOtro = porMoneda.map(([m, c], i) => [m, c - mio[i][1]] as [Moneda, number])
   const conMonto = (t: [Moneda, number][]) => textoTotal(t.filter(([, c]) => c > 0))
@@ -113,7 +126,7 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
     const otro = compartido ? (await personaPorNombre(contraparte)).id : undefined
     guardarPagador(nombrePagador)
     await db.movimientos.bulkUpdate(
-      gastos.map((g) => ({
+      gastos.map((g, i) => ({
         key: g.id,
         changes: {
           metodoPagoId: metodoId || undefined,
@@ -121,19 +134,20 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
           // "Compartido con" solo tiene sentido si pagaste vos.
           contraparteId: otro,
           parte,
-          miParteCent: miParte(g.totalCent, parte),
+          totalCent: nuevos[i].totalCent,
+          miParteCent: miParte(nuevos[i].totalCent, parte),
           modificadoEn: t,
           porPagar: undefined,
-          // Se reparte cada producto en las mismas cuotas, sin interés.
-          cuotas: n > 1 ? (g.cuotas?.cantidad === n ? g.cuotas : { cantidad: n }) : undefined,
+          // Cada producto en las mismas cuotas, con su parte del interés.
+          cuotas: nuevos[i].cuotas,
         },
       })),
     )
     if (enCurso) cerrarSesion()
     const con = metodo ? ` con ${metodo.nombre}` : ''
-    if (porPagar) return onPagado(`Factura pagada: ${total}${con}${n > 1 ? ` en ${n} cuotas` : ''}`)
+    if (porPagar) return onPagado(`Factura pagada: ${pagado}${con}${n > 1 ? ` en ${n} cuotas` : ''}`)
     if (!enCurso) return onPagado('Pago actualizado')
-    onPagado(`${esYo ? 'Pagado' : `Pagó ${nombrePagador}`} ${total}${con}${n > 1 ? ` en ${n} cuotas` : ''}`)
+    onPagado(`${esYo ? 'Pagado' : `Pagó ${nombrePagador}`} ${pagado}${con}${n > 1 ? ` en ${n} cuotas` : ''}`)
   }
 
   return (
@@ -155,7 +169,7 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
                     {g.descripcion}
                     {g.cantidad > 1 && <small> ×{g.cantidad}</small>}
                   </span>
-                  <span className="mov-monto">{fmt(g.totalCent, g.moneda)}</span>
+                  <span className="mov-monto">{fmt(contadoDe(g), g.moneda)}</span>
                 </li>
               ))}
             </ul>
@@ -175,7 +189,10 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
                 onCuotas={setCuotas}
               />
             </div>
-            {n > 1 && porMoneda.length > 0 && (
+            {n > 1 && unaMoneda && (
+              <CamposInteres n={n} moneda={gastos[0].moneda} contadoCent={contadoTotal(gastos)} valor={interes} onCambio={setInteres} />
+            )}
+            {n > 1 && !unaMoneda && (
               <p className="calculo">
                 {n} cuotas de {textoTotal(porMoneda.map(([m, c]) => [m, Math.round(c / n)]))}
               </p>

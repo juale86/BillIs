@@ -58,6 +58,13 @@ export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () =>
       <Grupos grupos={grupos} />
       <Respaldo onRespaldo={onRespaldo} />
 
+      <div className="donar">
+        <p className="nota">BillIs es gratis y sin anuncios. Si te sirve, podés invitarme un cafecito.</p>
+        <a className="secundario" href="https://cafecito.app/juale6125" target="_blank" rel="noreferrer">
+          ☕ Invitar un cafecito
+        </a>
+      </div>
+
       <p className="nota version">
         BillIs {__APP_VERSION__}, publicada el{' '}
         {fmtFecha(new Date(__APP_FECHA__))} {fmtHora(new Date(__APP_FECHA__))}

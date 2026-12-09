@@ -57,7 +57,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 - Cada gasto que cargás se suma a la **compra** en curso; el formulario solo pide qué compraste y cuánto salió.
 - Si el gasto empieza una compra (no hay otra en curso), el botón principal es **Guardar y pagar** y abre Pagar enseguida: un gasto suelto se carga de una vez. Para varios productos, **Guardar y agregar otro** y al final **Pagar**.
 - El botón **Pagar** muestra el ticket y su total, y es un formulario donde se eligen **método de pago, cuotas, pagador y tu parte** una sola vez para toda la compra. El pagador se elige de un desplegable con vos, las personas que ya cargaste y quienes comparten tu lista; **Otra persona…** pide un nombre nuevo (para "pagó mi pareja y le debo la mitad").
-- **Medios de pago con tipo**: efectivo, billeteras (Mercado Pago, Personal Pay, Arq…), débito, tarjeta de crédito y transferencia. Las tarjetas dicen **de quién son**: pagando con la tarjeta de otra persona, queda como quien pagó y te calcula la deuda. Las **cuotas** se ofrecen solo con tarjeta de crédito.
+- **Medios de pago con tipo**: efectivo, billeteras (Mercado Pago, Personal Pay, Arq…), débito, tarjeta de crédito y transferencia. Las tarjetas dicen **de quién son**: pagando con la tarjeta de otra persona, queda como quien pagó y te calcula la deuda. Las **cuotas** se ofrecen solo con tarjeta de crédito; con cuotas, escribís el **total financiado** o el **valor de cada cuota** (se calcula el otro) y Pagar te muestra el **interés**: "6 cuotas de $ 165.000 · interés 16,5%".
 - Los formularios se cierran sin guardar con la **X** de arriba a la derecha.
 - En Movimientos cada compra (terminada o en curso) muestra su **Total** con cómo se pagó; tocándolo se corrige el pago de toda la compra.
 
@@ -88,6 +88,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 - **Calculadora** al lado del engranaje: + − × ÷ %, paréntesis, coma decimal, C y borrar uno. Se apoya sobre las pestañas, muestra el resultado mientras escribís y tocando afuera se cierra recordando la última cuenta; sin historial. A la izquierda del = está el **conversor de moneda** (pesos, reales, dólares y las que agregues): los dos montos en una línea, "500 🇦🇷 ≈ 1,81 🇧🇷", con banderas dibujadas que abren las otras monedas; tocando el de la derecha convierte al revés. Las cotizaciones se cargan en Ajustes como "1 US$ = 1.450 ARS", en números grandes, o se traen de internet con ↻ (la oficial del día).
 
 ### Datos y apariencia
+- Al pie de Ajustes, **☕ Invitar un cafecito**: BillIs es gratis y sin anuncios; el botón abre [Cafecito](https://cafecito.app/juale6125) para quien quiera apoyarlo.
 - **Respaldo** completo en JSON (exportar e importar), exportación a **CSV** compatible con Excel y aviso si pasó más de una semana sin respaldo.
 - Tema **automático, claro u oscuro**, con el estilo "libreta prolija": esquinas suaves, rayas finas y sombra solo en lo que flota.
 - Si algo falla, la app muestra el error y un botón para recargar en lugar de quedar en blanco.
