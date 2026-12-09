@@ -28,7 +28,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.28.1: 143 tests + 22 de reglas)
+## Qué se prueba (1.28.2: 151 tests + 22 de reglas)
 
 ### Lógica pura
 
@@ -46,6 +46,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 | `grupos.ts` | Grupo por palabras (la más larga gana), "té" entero, lo aprendido primero, grupos borrados |
 | `ubicacion.ts` | Lugar más cercano a menos de 150 m |
 | `dialogos.ts` | Confirmar y pedir texto, uno por vez, cancelar al desmontar |
+| `armarMovimiento.ts` | La promo descuenta y dice el ahorro; editando con interés de cuotas el mismo precio conserva el total financiado; qué falta para guardar; un gasto nuevo entra en la compra en curso sin método, en otro lugar empieza otra; editando conserva compra, método, parte, lista y factura; un ingreso no lleva marca, promo ni compra |
 | `facturas.ts` | Una cuota por mes, cada una por pagar y en su propia compra; cuotas que siguen de la misma factura; al editar una, a las siguientes solo les llega lo que cambió, tu parte se recalcula y el vencimiento se corre mes a mes |
 | `historial.ts` | Qué campos cambiaron, historial al editar, comprados viejos, cómo se lee cada campo, lo cargado de vuelta a campos de un gasto |
 | `listas.ts` | Permisos (dueño, miembro de compras o de tareas, los que da el dueño), link o código de la lista, ítem nuevo, comprar sin gasto, la corrección guarda lo original una sola vez, totales por moneda, búsqueda |

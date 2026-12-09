@@ -6,12 +6,12 @@ import { cuotasDeFactura, preguntarSiguientes } from '../lib/facturas'
 import { ahora } from '../lib/fecha'
 import { confirmar, pedirTexto } from '../lib/dialogos'
 import { db, normalizar, nuevoBase, personaPorNombre, uuid } from '../db/db'
-import type { GastoCargado, Id, Moneda, Movimiento, Parte, Ubicacion } from '../db/types'
+import type { GastoCargado, Id, Moneda, Movimiento, Ubicacion } from '../db/types'
 import type { Datos } from '../lib/datos'
 import { cambios, ETIQUETA_CAMPO, historialAlEditar, movDeCarga, textoCampo, type CampoCarga } from '../lib/historial'
 import { fmt, montoAInput, parseMonto } from '../lib/money'
-import { miParte, totalConPromo } from '../lib/promo'
 import { leerNumero } from '../lib/cantidad'
+import { armarMovimiento, esOtroLugar, faltaParaGuardar, montosDelForm } from '../lib/armarMovimiento'
 import { usePromo } from './usePromo'
 import { guardarSesion, sesionActual, ultimoPagador } from '../lib/sesion'
 import { sugerirCategoria, sugerirDescripciones, sugerirLugares, sugerirMarcas, ultimoPrecio } from '../lib/sugerencias'
@@ -175,15 +175,8 @@ export function FormMovimiento({
   // ---- Cálculos en vivo ----
   const precioCent = parseMonto(precio)
   const cant = Math.max(1, Math.round(leerNumero(cantidad, 1)))
-  const contado = esGasto ? totalConPromo(precioCent ?? 0, cant, promo) : (precioCent ?? 0)
-  const ahorro = esGasto && promo ? (precioCent ?? 0) * cant - contado : 0
   // Método, cuotas, pagador y tu parte se eligen en Pagar; al editar se conservan como están.
-  // Si el gasto tenía interés de cuotas y el precio no cambió, se mantiene el total financiado.
-  const cuotasPrev = esGasto && moneda === 'ARS' ? editando?.cuotas : undefined
-  const conInteres = !!cuotasPrev?.precioContadoCent && cuotasPrev.precioContadoCent === contado
-  const total = conInteres ? editando!.totalCent : contado
-  const cuotas = cuotasPrev && { cantidad: cuotasPrev.cantidad, precioContadoCent: conInteres ? contado : undefined }
-  const parte: Parte = editando?.parte ?? { modo: 'todo' }
+  const { contado, ahorro, total, cuotas } = montosDelForm({ esGasto, precioCent, cantidad: cant, promo, moneda, editando })
 
   // ---- Sugerencias ----
   const sugDesc = useMemo(
@@ -347,7 +340,7 @@ export function FormMovimiento({
   // "Guardar y pagar". Si ya hay ítems en curso, "Guardar" lo suma y se paga todo junto al final.
   const empiezaCompra =
     esGasto &&
-    ((!!sesion.lugar && normalizar(sesion.lugar) !== normalizar(lugar)) ||
+    (esOtroLugar(sesion.lugar, lugar) ||
       !movimientos.some((m) => m.tipo === 'gasto' && m.compraId === sesion.compraId))
 
   // La factura es solo para un gasto nuevo cargado a mano (no desde la lista ni corrigiendo).
@@ -357,11 +350,16 @@ export function FormMovimiento({
 
   /** otro: después de guardar deja el formulario listo para otro gasto. */
   async function guardar(otro: boolean, pagar = false) {
-    setError('')
-    if (!descripcion.trim()) return setError(esGasto ? 'Falta el producto' : 'Falta el concepto')
-    const sinPrecioOk = correccion?.sinMonto && !precio.trim()
-    if (!sinPrecioOk && (precioCent === null || precioCent <= 0)) return setError(esGasto ? 'Falta el precio' : 'Falta el monto')
-    if (pf.faltaTotal) return setError('Escribí el total que pagaste con la promo')
+    const falta = faltaParaGuardar({
+      esGasto,
+      descripcion,
+      precio,
+      precioCent,
+      sinMonto: correccion?.sinMonto,
+      faltaTotalPromo: pf.faltaTotal,
+    })
+    setError(falta ?? '')
+    if (falta) return
 
     // Corrigiendo lo que compró otro: se guarda en la lista (sin esperar a la señal) y su teléfono lo aplica.
     if (correccion) {
@@ -381,46 +379,15 @@ export function FormMovimiento({
         const esYo = normalizar(ult) === normalizar(nombreYo)
         pagadorId = esYo && yo ? yo.id : (await personaPorNombre(ult)).id
       }
-      const contraparteId = esGasto ? editando?.contraparteId : undefined
-      // Todo gasto nuevo es parte de la compra en curso: método, cuotas, pagador y tu parte se eligen al "Pagar".
-      // Hasta entonces queda con el último pagador y "Todo" como tu parte.
-      const enCompra = esGasto && !editando
-      let compraId = esGasto ? editando?.compraId : undefined
-      if (enCompra)
-        compraId = sesion.lugar && normalizar(sesion.lugar) !== normalizar(lugar) ? uuid() : sesion.compraId
-      const t = ahora()
       const base = editando
-        ? { id: editando.id, creadoEn: editando.creadoEn, modificadoEn: t, borradoEn: null }
+        ? { id: editando.id, creadoEn: editando.creadoEn, modificadoEn: ahora(), borradoEn: null }
         : nuevoBase()
-      const mov: Movimiento = {
-        ...base,
-        tipo,
-        descripcion: descripcion.trim(),
-        descripcionNorm: normalizar(descripcion),
-        marca: esGasto && marca.trim() ? marca.trim() : undefined,
-        comentario: comentario.trim() || undefined,
-        categoriaId: categoriaId || undefined,
-        cantidad: esGasto ? cant : 1,
-        precioUnitCent: precioCent ?? 0,
-        promo: esGasto ? promo : undefined,
-        totalCent: total,
-        moneda,
-        fecha,
-        lugar: lugar.trim() || undefined,
-        ubicacion: esGasto ? ubicacion : undefined,
-        metodoPagoId: enCompra ? undefined : metodoPagoId || undefined,
-        pagadorId,
-        contraparteId,
-        parte: esGasto ? parte : undefined,
-        miParteCent: esGasto ? miParte(total, parte) : undefined,
-        cuotas: esGasto ? cuotas : undefined,
-        compraId,
-        listaItem: editando?.listaItem ?? prefill?.listaItem,
-        factura: editando?.factura,
-        nroFactura: (factura || editando?.factura) && nroFactura.trim() ? nroFactura.trim() : undefined,
-        porPagar: editando?.porPagar,
-        etiquetas: etiquetas.length ? etiquetas : undefined,
-      }
+      const mov = armarMovimiento(
+        { tipo, descripcion, marca, comentario, categoriaId, cantidad: cant, precioCent, promo, total, cuotas, moneda, fecha, lugar, ubicacion, metodoPagoId, etiquetas, nroFactura, factura },
+        { base, editando, listaItem: prefill?.listaItem, pagadorId, compraEnCurso: sesion, nuevaCompraId: uuid() },
+      )
+      const { compraId } = mov
+      const enCompra = esGasto && !editando
       // Factura: una por mes, cada una su propia "compra" por pagar, fuera de la compra en curso.
       if (factura) {
         await db.movimientos.bulkPut(cuotasDeFactura(mov, nFactura, yo?.id ?? pagadorId))
