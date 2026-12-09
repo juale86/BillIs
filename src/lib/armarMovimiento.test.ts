@@ -31,17 +31,16 @@ const contexto = (c: Partial<ContextoGuardado> = {}): ContextoGuardado => ({
 
 describe('montosDelForm', () => {
   it('la promo descuenta del total y dice cuánto se ahorró', () => {
-    const m = montosDelForm({ esGasto: true, precioCent: 1000, cantidad: 3, promo: { tipo: 'nxm', lleva: 3, paga: 2 }, moneda: 'ARS' })
+    const m = montosDelForm({ esGasto: true, precioCent: 1000, cantidad: 3, promo: { tipo: 'nxm', lleva: 3, paga: 2 } })
     expect(m).toMatchObject({ contado: 2000, ahorro: 1000, total: 2000 })
   })
 
   it('editando un gasto con interés de cuotas: mismo precio, mismo total financiado; otro precio, vuelve al contado', () => {
     const editando = mov({ totalCent: 1200, cuotas: { cantidad: 3, precioContadoCent: 1000 } })
-    const igual = montosDelForm({ esGasto: true, precioCent: 1000, cantidad: 1, moneda: 'ARS', editando })
+    const igual = montosDelForm({ esGasto: true, precioCent: 1000, cantidad: 1, editando })
     expect(igual).toMatchObject({ total: 1200, cuotas: { cantidad: 3, precioContadoCent: 1000 } })
-    const otro = montosDelForm({ esGasto: true, precioCent: 900, cantidad: 1, moneda: 'ARS', editando })
+    const otro = montosDelForm({ esGasto: true, precioCent: 900, cantidad: 1, editando })
     expect(otro).toMatchObject({ total: 900, cuotas: { cantidad: 3, precioContadoCent: undefined } })
-    expect(montosDelForm({ esGasto: true, precioCent: 1000, cantidad: 1, moneda: 'USD', editando }).cuotas).toBeUndefined()
   })
 })
 

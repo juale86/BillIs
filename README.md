@@ -28,7 +28,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 
 ### Listas de compras compartidas
 - **Varias listas** (súper, ferretería, un cumpleaños), cada una con su propio link para compartir.
-- Inicio de sesión con **Google**; quien abre el link **pide unirse** y el dueño **aprueba**.
+- Inicio de sesión con **Google**; quien abre el link **pide unirse** y el dueño **aprueba**: **Aceptar** (puede agregar), **Solo ver** (entra sin permisos, para mirar) o **Rechazar**.
 - El dueño renombra (lápiz) y borra (✕, con confirmación) cada lista desde el menú, la cierra y **da permisos** a cada miembro: por defecto solo agregar; con un toque, también comprar o editar todo. Cerrada, solo el dueño corrige sus ítems.
 - Dos campos siempre a la vista: **Agregar a la lista** (con cantidad, marca y grupo) y **Buscar y filtrar**, que busca solo entre lo pendiente y filtra por quién lo agregó.
 - **Agregar** pone el ítem arriba; **Agregar y comprar** además abre el gasto, para lo que encontrás en el súper sin tenerlo anotado.
@@ -46,7 +46,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 - **Lugar, fecha y pagador** se recuerdan entre cargas; el botón **Ubicar** toma la posición del GPS y, si ya compraste cerca, completa el lugar solo; la categoría se va completando mientras escribís el producto (por lo ya cargado, por el lugar o adivinándola por el nombre, como el grupo en la lista); las marcas ya compradas aparecen como chips dentro del campo Marca.
 - **Precios anteriores** de un producto: dónde y a cuánto lo compraste cada vez, el más barato y cuánto subió.
 - **Promociones**: NxM (3x2), N-ésima unidad con descuento (2ª al 70 %), porcentaje y "otra" con total manual; muestra el precio por unidad y el ahorro.
-- **Cuotas** en pesos: cargás el total financiado o el valor de cada cuota y se reparte por mes; calcula el interés.
+- **Cuotas** en cualquier moneda (pesos, dólares o las que agregues): cargás el total financiado o el valor de cada cuota y se reparte por mes; calcula el interés.
 - **Fechas en DD/MM/AA** en toda la app (17/11/26).
 - **Montos con puntos de miles** mientras escribís (1.250.000), y la letra se achica para que el número entre entero.
 - Si cerrás el formulario con algo escrito, pregunta antes de descartarlo.

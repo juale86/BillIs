@@ -52,16 +52,14 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
   const [ocupado, setOcupado] = useState(false)
   const total = textoTotal(totalCompra(gastos))
   const [nuevoMetodo, setNuevoMetodo] = useState(false)
-  // Las cuotas aplican a los gastos en pesos (en otras monedas no se usan) y solo con tarjeta de crédito
+  // Las cuotas, en cualquier moneda, solo con tarjeta de crédito
   // (o si la compra ya las tenía sin método, como las cargadas antes de 1.27).
-  const enPesos = gastos.filter((g) => g.moneda === 'ARS')
-  const [cuotas, setCuotas] = useState(() => String(enPesos.find((g) => g.cuotas)?.cuotas?.cantidad ?? 1))
-  const [teniaCuotas] = useState(() => enPesos.some((g) => g.cuotas))
+  const [cuotas, setCuotas] = useState(() => String(gastos.find((g) => g.cuotas)?.cuotas?.cantidad ?? 1))
+  const [teniaCuotas] = useState(() => gastos.some((g) => g.cuotas))
   const metodo = datos.metodos.find((m) => m.id === metodoId)
-  const conCuotas = enPesos.length > 0 && (aceptaCuotas(metodo) || (!metodoId && teniaCuotas))
+  const conCuotas = gastos.length > 0 && (aceptaCuotas(metodo) || (!metodoId && teniaCuotas))
   const n = conCuotas ? Math.max(1, Math.round(Number(cuotas) || 1)) : 1
   const nombreDeMetodo = (m: (typeof datos.metodos)[number]) => nombreMetodo(m, datos.personas, datos.yo?.id)
-  const totalPesos = enPesos.reduce((t, g) => t + g.totalCent, 0)
   const nombreYo = datos.yo?.nombre ?? 'Yo'
   // Una factura por pagar se paga como una compra en curso: el botón confirma y deja de estar por pagar.
   const porPagar = gastos.some((g) => g.porPagar)
@@ -127,7 +125,7 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
           modificadoEn: t,
           porPagar: undefined,
           // Se reparte cada producto en las mismas cuotas, sin interés.
-          ...(g.moneda === 'ARS' && { cuotas: n > 1 ? (g.cuotas?.cantidad === n ? g.cuotas : { cantidad: n }) : undefined }),
+          cuotas: n > 1 ? (g.cuotas?.cantidad === n ? g.cuotas : { cantidad: n }) : undefined,
         },
       })),
     )
@@ -177,9 +175,9 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
                 onCuotas={setCuotas}
               />
             </div>
-            {n > 1 && totalPesos > 0 && (
+            {n > 1 && porMoneda.length > 0 && (
               <p className="calculo">
-                {n} cuotas de {fmt(Math.round(totalPesos / n))}
+                {n} cuotas de {textoTotal(porMoneda.map(([m, c]) => [m, Math.round(c / n)]))}
               </p>
             )}
             <label className="campo">

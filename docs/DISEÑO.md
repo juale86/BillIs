@@ -27,7 +27,7 @@ Un interruptor arriba alterna Gasto / Ingreso (cambian los campos). Al editar, o
 | Lugar | Se mantiene durante la compra; se borra al "Guardar y cerrar" o tras ~2 h sin cargar. Chips con los más usados. El ejemplo del campo es "Dónde, ej. kiosco o Edenor", que sirve también para servicios (desde 1.23). |
 | Fecha | Default ahora. Si se cambia a mano, se mantiene durante la compra. |
 | Método de pago | Lista editable (pocos y fijos). Se mantiene durante la compra. |
-| Cuotas | Solo ARS. Cargás total financiado o valor de cuota y se calcula el otro. La 1ª cuota cae en el mes de compra. Todas iguales y los centavos de redondeo en la **última** (como la tarjeta), así el Resumen coincide con "6 cuotas de $14.999,83" de Pagar (desde 1.22.3; antes iban a la primera). (`diaCierre` previsto en métodos de pago, sin uso todavía.) |
+| Cuotas | En cualquier moneda (hasta 1.31 solo ARS; desde 1.32 también dólares y las agregadas: un ticket es de una sola moneda y Pagar muestra "3 cuotas de US$ 100,00"). Cargás total financiado o valor de cuota y se calcula el otro. La 1ª cuota cae en el mes de compra. Todas iguales y los centavos de redondeo en la **última** (como la tarjeta), así el Resumen coincide con "6 cuotas de $14.999,83" de Pagar (desde 1.22.3; antes iban a la primera). (`diaCierre` previsto en métodos de pago, sin uso todavía.) |
 | Moneda | ARS por defecto; con "Usar otras monedas", las activas (dólar, real o cualquiera agregada). Sin conversión. |
 | Pagador | Se elige en Pagar con un **desplegable**: vos, las personas ya cargadas (las de "Compartido con" y los saldos) y quienes comparten la lista actual (sus nombres quedan en el teléfono al abrir Listas); **Otra persona…** pide un nombre con el diálogo de la app (desde 1.23). Se mantiene el último usado (desde 1.12). |
 | Mi parte | Todo / Mitad / Nada / %. Si pagaste vos y tu parte < total, se elige con quién se comparte. Genera saldos por persona. |
@@ -125,7 +125,7 @@ Enteros en centavos. Se muestran con `Intl` `es-AR` ($ 1.234,56).
 
 - Pestaña **Listas**. Firestore (proyecto `billis-juale86`, `southamerica-east1`) + inicio de sesión con **Google** (solo para las listas; los gastos siguen locales).
 - **Varias listas**: la pestaña abre la última usada; el nombre con ▾ abre el menú (cambiar de lista, nueva, unirse con link, miembros, cerradas, cerrar sesión).
-- **Compartir** por link; quien lo abre **pide unirse** y el dueño lo **aprueba** (insignia con la cantidad de pedidos).
+- **Compartir** por link; quien lo abre **pide unirse** y el dueño lo **aprueba** (insignia con la cantidad de pedidos). Desde 1.32, al lado de Aceptar y Rechazar está **Solo ver**: entra sin ningún permiso (`SIN_PERMISOS` en `permisos.{uid}`), solo mira; el dueño se los da después con los chips de Miembros.
 - Permisos: el **dueño** puede todo: renombra, cierra, borra, aprueba, saca miembros y **da permisos** a cada miembro con un toque en el menú (chips Agregar / Comprar / Editar, desde 1.16). Un miembro recién aceptado solo puede **agregar** (y corregir o quitar lo que agregó); **Comprar** permite marcar comprado y volver a pendiente; **Editar**, corregir, mover y quitar cualquier ítem. Todos ven, buscan y filtran, y pueden salir. Las listas viejas sin permisos guardados valen como estándar. Reglas en `firestore.rules` (probadas con emulador).
 - Tocar un ítem pendiente abre el formulario de gasto completo con nombre, marca, cantidad y último precio. Solo al **guardar** pasa a Comprados (con monto y quién lo compró) y se vuelve a la lista. "Ya comprado, sin gasto" lo marca sin monto.
 - Comprados: tocar ofrece **Volver a pendientes** (si hay gasto propio pregunta si borrarlo) y **Ver gasto**.
@@ -211,12 +211,10 @@ Gastos recurrentes sin fin, gráficos y sincronización de gastos entre teléfon
 
 ## Decidido, para hacer (2026-12-09)
 
-Hecho en 1.28: número de factura opcional y editar las cuotas que siguen de una factura (ver "Facturas por pagar"). Hecho en 1.29: orden de los grupos desde Ajustes (ver "Grupos de compra") y precios anteriores de un producto en el formulario (ver "Formulario de gasto"). Hecho en 1.30: agregar cualquier moneda con su cotización de hoy (ver "Medios de pago, monedas y etiquetas").
+Hecho en 1.28: número de factura opcional y editar las cuotas que siguen de una factura (ver "Facturas por pagar"). Hecho en 1.29: orden de los grupos desde Ajustes (ver "Grupos de compra") y precios anteriores de un producto en el formulario (ver "Formulario de gasto"). Hecho en 1.30: agregar cualquier moneda con su cotización de hoy (ver "Medios de pago, monedas y etiquetas"). Hecho en 1.32: **Solo ver** al aprobar (ver "Listas de compras compartidas") y **cuotas en cualquier moneda** (ver "Formulario de gasto").
 
-- **"Solo ver"**: al aprobar a alguien que pide unirse, un botón **Solo ver** además de aceptar/rechazar; entra sin permisos (hoy un miembro nuevo puede agregar).
 - **Interés al pagar un ticket en cuotas** en Pagar (hoy se reparten sin interés; en el formulario de un gasto suelto ya se puede).
 - **Donaciones** con Cafecito o Mercado Pago.
-- **Cuotas en dólares** (hoy solo ARS).
 
 ## Pendientes para charlar
 

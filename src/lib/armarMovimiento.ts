@@ -13,13 +13,12 @@ export function montosDelForm(o: {
   precioCent: number | null
   cantidad: number
   promo?: Promo
-  moneda: Moneda
   editando?: Movimiento
 }) {
   const precio = o.precioCent ?? 0
   const contado = o.esGasto ? totalConPromo(precio, o.cantidad, o.promo) : precio
   const ahorro = o.esGasto && o.promo ? precio * o.cantidad - contado : 0
-  const cuotasPrev = o.esGasto && o.moneda === 'ARS' ? o.editando?.cuotas : undefined
+  const cuotasPrev = o.esGasto ? o.editando?.cuotas : undefined
   const conInteres = !!cuotasPrev?.precioContadoCent && cuotasPrev.precioContadoCent === contado
   const total = conInteres ? o.editando!.totalCent : contado
   const cuotas: Cuotas | undefined = cuotasPrev && {

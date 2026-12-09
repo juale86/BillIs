@@ -110,7 +110,7 @@ export function useFormMovimiento({
   const precioCent = parseMonto(precio)
   const cant = Math.max(1, Math.round(leerNumero(cantidad, 1)))
   // Método, cuotas, pagador y tu parte se eligen en Pagar; al editar se conservan como están.
-  const { contado, ahorro, total, cuotas } = montosDelForm({ esGasto, precioCent, cantidad: cant, promo, moneda, editando })
+  const { contado, ahorro, total, cuotas } = montosDelForm({ esGasto, precioCent, cantidad: cant, promo, editando })
 
   // ---- Sugerencias ----
   const sugDesc = useMemo(

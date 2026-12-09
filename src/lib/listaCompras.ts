@@ -212,11 +212,13 @@ export const pedirUnirse = (id: string, quien: string) =>
 
 export const cancelarPedido = (id: string) => updateDoc(refLista(id), { [`pendientes.${uidActual()}`]: deleteField() })
 
-export const aprobar = (l: Lista, uid: string) =>
+/** Acepta a quien pidió unirse; con `permisos` (ej. SIN_PERMISOS para "Solo ver") entra con esos en vez de los de siempre. */
+export const aprobar = (l: Lista, uid: string, permisos?: Permisos) =>
   updateDoc(refLista(l.id), {
     [`miembros.${uid}`]: l.pendientes[uid] ?? 'Invitado',
     miembroUids: arrayUnion(uid),
     [`pendientes.${uid}`]: deleteField(),
+    ...(permisos && { [`permisos.${uid}`]: permisos }),
   })
 
 /** El dueño da o quita un permiso a un miembro. */

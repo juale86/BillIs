@@ -59,6 +59,8 @@ export interface Permisos {
 /** Lo que puede un miembro recién aceptado: agregar, pero no comprar. En las de tareas, también tildar. */
 const PERMISOS_ESTANDAR: Permisos = { agregar: true, comprar: false, editar: false }
 const PERMISOS_ESTANDAR_TAREAS: Permisos = { agregar: true, comprar: true, editar: false }
+/** "Solo ver": el dueño acepta a alguien que solo mira la lista (después le puede dar permisos). */
+export const SIN_PERMISOS: Permisos = { agregar: false, comprar: false, editar: false }
 
 const ETIQUETAS_COMPRAS: Record<keyof Permisos, string> = { agregar: 'Agregar', comprar: 'Comprar', editar: 'Editar' }
 const ETIQUETAS_TAREAS: Record<keyof Permisos, string> = { agregar: 'Agregar', comprar: 'Tildar', editar: 'Editar' }

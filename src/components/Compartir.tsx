@@ -13,7 +13,7 @@ import {
   sacarMiembro,
   useListaDoc,
 } from '../lib/listaCompras'
-import { esDueno, etiquetasPermiso, permisosDe, type Lista, type Permisos, type TipoLista } from '../lib/listas'
+import { esDueno, etiquetasPermiso, permisosDe, SIN_PERMISOS, type Lista, type Permisos, type TipoLista } from '../lib/listas'
 
 /**
  * Lo que comparten las listas de compras y las de tareas: iniciar sesión, invitar por link,
@@ -166,6 +166,12 @@ export function Miembros({
                   onClick={() => accion(aprobar(lista, u), `${nombre} se unió. Dale más permisos abajo si hace falta`)}
                 >
                   Aceptar
+                </button>
+                <button
+                  className="enlace"
+                  onClick={() => accion(aprobar(lista, u, SIN_PERMISOS), `${nombre} se unió para ver. Dale permisos abajo si hace falta`)}
+                >
+                  Solo ver
                 </button>
                 <button className="enlace peligro" onClick={() => accion(rechazar(lista, u))}>
                   Rechazar
