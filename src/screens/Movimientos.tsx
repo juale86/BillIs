@@ -8,14 +8,14 @@ import type { Otros } from '../components/CompradosDeOtros'
 import { BotonLupa, Buscador } from '../components/Buscador'
 import { normalizar, setAjuste } from '../db/db'
 import type { Movimiento } from '../db/types'
-import { claveCompra, claveMes, parteDe } from '../lib/calculos'
+import { claveCompra, claveMes } from '../lib/calculos'
 import type { Datos } from '../lib/datos'
 import { fmt, simbolo } from '../lib/money'
 import { nombreMetodo } from '../lib/metodos'
 import { CLAVE_FIJA } from '../lib/etiquetas'
 import { IconoPin } from '../components/IconoPin'
-import { enPeriodo, filtrarMovs, hayFiltrosMov, PERIODOS, SIN_FILTROS_MOV, type FiltrosMov } from '../lib/filtrosMov'
-import { sugerirGrupo } from '../lib/grupos'
+import { hayFiltrosMov, PERIODOS, SIN_FILTROS_MOV, type FiltrosMov } from '../lib/filtrosMov'
+import { agruparPorDia, montosCompra, movsVisibles, renglonesDe, repartirAjenos, resumenBusqueda, seccionesDe } from '../lib/listadoMovs'
 import type { OrdenLista } from '../lib/orden'
 import { firebaseConfig } from '../lib/firebase-config'
 import type { ItemLista } from '../lib/listas'
@@ -46,17 +46,6 @@ interface Props {
 
 const CompradosDeOtros = lazy(() => import('../components/CompradosDeOtros'))
 
-/** Un renglón de una compra: un gasto tuyo o algo que compró otro miembro de la lista (solo para ver). */
-interface Renglon {
-  id: string
-  nombre: string
-  marca: string
-  /** Cuándo se cargó o se compró, para el orden manual. */
-  t: number
-  mov?: Movimiento
-  ajeno?: ItemLista
-}
-
 // Con el año solo si no es el actual (la búsqueda puede traer meses de antes).
 const fmtDia = (t: number) =>
   new Date(t).toLocaleDateString('es-AR', {
@@ -84,24 +73,9 @@ export function Movimientos(props: Props) {
     return x && nombreMetodo(x, personas, yo?.id)
   }
 
+  const visibles = useMemo(() => movsVisibles(movimientos, filtros, mes, hoy, yo?.id), [movimientos, filtros, mes, hoy, yo?.id])
   /** Días → grupos (una compra o un movimiento suelto) → movimientos. */
-  const dias = useMemo(() => {
-    // Sin filtros se ve el mes; buscando, todo el período elegido (por defecto, el último año).
-    const filtrando = hayFiltrosMov(filtros)
-    const delMes = filtrarMovs(movimientos, filtros, yo?.id)
-      .filter((m) => (filtrando ? enPeriodo(claveMes(m.fecha), filtros.periodo, mes, hoy) : claveMes(m.fecha) === mes))
-      .sort((a, b) => b.fecha - a.fecha)
-    const res: { dia: string; grupos: Movimiento[][] }[] = []
-    for (const m of delMes) {
-      const dia = new Date(m.fecha).toDateString()
-      let d = res.at(-1)
-      if (!d || d.dia !== dia) res.push((d = { dia, grupos: [] }))
-      const g = m.tipo === 'gasto' ? d.grupos.find((x) => x[0].tipo === 'gasto' && claveCompra(x[0]) === claveCompra(m)) : undefined
-      if (g) g.push(m)
-      else d.grupos.push([m])
-    }
-    return res
-  }, [movimientos, mes, filtros, yo?.id, hoy])
+  const dias = useMemo(() => agruparPorDia(visibles), [visibles])
 
   // Las flechas del mes saltan entre los meses con movimientos (y el actual, para poder volver).
   const mesesConMovs = useMemo(
@@ -109,25 +83,8 @@ export function Movimientos(props: Props) {
     [movimientos, hoy],
   )
 
-  /** Totales de lo que se ve: tu parte de los gastos e ingresos, por moneda. */
-  const totales = useMemo(() => {
-    const movs = dias.flatMap((d) => d.grupos.flat())
-    const gastos = new Map<string, number>()
-    const ingresos = new Map<string, number>()
-    for (const m of movs) {
-      if (m.tipo === 'gasto') gastos.set(m.moneda, (gastos.get(m.moneda) ?? 0) + parteDe(m))
-      if (m.tipo === 'ingreso') ingresos.set(m.moneda, (ingresos.get(m.moneda) ?? 0) + m.totalCent)
-    }
-    const txt = (t: Map<string, number>) => [...t].map(([mon, c]) => fmt(c, mon as Movimiento['moneda'])).join(' + ')
-    return { cantidad: movs.length, gastos: gastos.size ? txt(gastos) : fmt(0), ingresos: ingresos.size ? txt(ingresos) : null }
-  }, [dias])
-  const resumen = useMemo(() => {
-    const { cantidad, gastos, ingresos } = totales
-    const enDonde = PERIODOS.find((p) => p.id === filtros.periodo)?.texto ?? ''
-    const partes = [`${cantidad} ${cantidad === 1 ? 'resultado' : 'resultados'} ${enDonde}`, `gastaste ${gastos} (tu parte)`]
-    if (ingresos) partes.push(`cobraste ${ingresos}`)
-    return partes.join(', ')
-  }, [totales, filtros.periodo])
+  // El renglón del buscador: cuántos, y tu parte de los gastos e ingresos por moneda.
+  const resumen = useMemo(() => resumenBusqueda(visibles, filtros.periodo), [visibles, filtros.periodo])
 
   // Solo la última compra (y la que está en curso) se ven abiertas; el resto se pliega.
   // Con filtros se abren todas para ver qué coincidió. Tocar la cabecera invierte.
@@ -174,73 +131,15 @@ export function Movimientos(props: Props) {
     return m
   }, [otros])
 
-  /**
-   * Lo que otros compraron, repartido entre tus compras por la lista: va a tu compra con esa lista.
-   * Si usaste la lista en más de una compra, a la más cercana en el tiempo.
-   */
-  const ajenosPorCompra = useMemo(() => {
-    const compras = new Map<string, { clave: string; desde: number; hasta: number }[]>()
-    const mios = new Set<string>()
-    for (const m of movimientos) {
-      if (!m.listaItem) continue
-      mios.add(m.listaItem.itemId)
-      const delaLista = compras.get(m.listaItem.listaId) ?? []
-      compras.set(m.listaItem.listaId, delaLista)
-      const clave = claveCompra(m)
-      const c = delaLista.find((x) => x.clave === clave)
-      if (c) {
-        c.desde = Math.min(c.desde, m.fecha)
-        c.hasta = Math.max(c.hasta, m.fecha)
-      } else delaLista.push({ clave, desde: m.fecha, hasta: m.fecha })
-    }
-    const res = new Map<string, ItemLista[]>()
-    for (const [listaId, items] of Object.entries(otros.items)) {
-      const candidatas = compras.get(listaId) ?? []
-      for (const it of items) {
-        if (mios.has(it.id) || candidatas.length === 0) continue
-        const t = it.modificadoEn
-        const lejos = (c: { desde: number; hasta: number }) => (t < c.desde ? c.desde - t : t > c.hasta ? t - c.hasta : 0)
-        const c = candidatas.reduce((a, b) => (lejos(b) < lejos(a) ? b : a))
-        res.set(c.clave, [...(res.get(c.clave) ?? []), it])
-      }
-    }
-    return res
-  }, [movimientos, otros])
-
-  /** Los renglones de una compra filtrados por su lupa y en su orden, en secciones (una sola salvo "por grupos"). */
-  function itemsDe(clave: string, renglones: Renglon[]): { titulo: string | null; items: Renglon[] }[] {
-    const q = normalizar(lupas[clave] ?? '')
-    const vistos = q ? renglones.filter((r) => normalizar(`${r.nombre} ${r.marca}`).includes(q)) : renglones
-    const orden = ordenes[clave] ?? 'manual'
-    // Manual: como se fueron cargando, lo último arriba (lo que ya se veía).
-    if (orden === 'manual') return [{ titulo: null, items: vistos }]
-    const az = [...vistos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-    if (orden === 'alfabetico') return [{ titulo: null, items: az }]
-    const grupoDe = (r: Renglon) =>
-      (r.ajeno?.grupo && datos.grupos.some((x) => x.id === r.ajeno!.grupo) ? r.ajeno.grupo : null) ??
-      sugerirGrupo(r.nombre, r.marca, datos.gruposAprendidos, [], datos.grupos)
-    const secciones = datos.grupos.map((gr) => ({ titulo: gr.nombre, items: az.filter((r) => grupoDe(r) === gr.id) }))
-    secciones.push({ titulo: 'Sin grupo', items: az.filter((r) => !grupoDe(r)) })
-    return secciones.filter((x) => x.items.length > 0)
-  }
+  /** Lo que otros compraron, repartido entre tus compras por la lista. */
+  const ajenosPorCompra = useMemo(() => repartirAjenos(movimientos, otros.items), [movimientos, otros])
 
   /** Total, tu parte y cómo se pagó (o que está en curso). */
   function infoCompra(g: Movimiento[]) {
     const clave = claveCompra(g[0])
     const enCurso = clave === compraEnCurso
     const ajenos = ajenosPorCompra.get(clave) ?? []
-    const total = new Map<Movimiento['moneda'], number>()
-    const mia = new Map<Movimiento['moneda'], number>()
-    for (const m of g) {
-      total.set(m.moneda, (total.get(m.moneda) ?? 0) + m.totalCent)
-      mia.set(m.moneda, (mia.get(m.moneda) ?? 0) + parteDe(m))
-    }
-    const txt = (t: Map<Movimiento['moneda'], number>) => [...t].map(([mon, c]) => fmt(c, mon)).join(' + ')
-    const distinta = [...total].some(([mon, c]) => mia.get(mon) !== c)
-    // Total real: lo tuyo más lo que pagaron los demás por sus ítems.
-    const real = new Map(total)
-    for (const it of ajenos)
-      if (it.montoCent !== null) real.set(it.moneda ?? 'ARS', (real.get(it.moneda ?? 'ARS') ?? 0) + it.montoCent)
+    const { total, real, mia } = montosCompra(g, ajenos)
     // Con lo de otros miembros, el pie dice "Total" (el real) y aparte "Solo lo tuyo", sin nombres.
     const conOtros = ajenos.length > 0 ? 'Total' : null
     const p = g[0]
@@ -261,16 +160,13 @@ export function Movimientos(props: Props) {
         ]
           .filter(Boolean)
           .join(', ')
-    return { clave, enCurso, ajenos, total: txt(total), real: txt(real), conOtros, mia: distinta ? txt(mia) : null, pago }
+    return { clave, enCurso, ajenos, total, real, conOtros, mia, pago }
   }
 
   function compra(g: Movimiento[]) {
     const { clave, enCurso, ajenos, total, real, conOtros, mia, pago } = infoCompra(g)
     const abierto = abierta(clave)
-    const renglones: Renglon[] = [
-      ...g.map((m) => ({ id: m.id, nombre: m.descripcion, marca: m.marca ?? '', t: m.fecha, mov: m })),
-      ...ajenos.map((it) => ({ id: `otro-${it.id}`, nombre: it.nombre, marca: it.marca ?? '', t: it.modificadoEn, ajeno: it })),
-    ].sort((a, b) => b.t - a.t)
+    const renglones = renglonesDe(g, ajenos)
     const n = renglones.length
     // Plegada y de un solo ítem, se titula con lo que se compró (el lugar pasa al renglón chico).
     const unoPlegado = !abierto && n === 1 && g.length === 1
@@ -281,7 +177,9 @@ export function Movimientos(props: Props) {
     // Lupa y orden solo tienen sentido abierta y con más de un ítem.
     const conAcciones = abierto && n > 1
     const lupa = lupas[clave]
-    const secciones = conAcciones ? itemsDe(clave, renglones) : [{ titulo: null, items: renglones }]
+    const secciones = conAcciones
+      ? seccionesDe(renglones, lupa ?? '', ordenes[clave] ?? 'manual', datos.grupos, datos.gruposAprendidos)
+      : [{ titulo: null, items: renglones }]
     return (
       <div key={clave} className={'compra' + (abierto ? '' : ' plegada') + (g[0].porPagar ? ' por-pagar' : '') + (vencida(g[0]) ? ' vencida' : '')}>
         <div className="compra-cab-fila">

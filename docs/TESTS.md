@@ -28,7 +28,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.28.3: 157 tests + 22 de reglas)
+## Qué se prueba (1.28.4: 164 tests + 22 de reglas)
 
 ### Lógica pura
 
@@ -42,6 +42,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 | `conversor.ts` | Conversión por el dólar, cotizaciones guardadas, redondeo |
 | `metodos.ts` | Tipo deducido del nombre, cuotas solo con crédito, tarjeta de otra persona, orden por tipo |
 | `filtrosMov.ts` | Búsqueda sin acentos en todos los campos, chips, períodos |
+| `listadoMovs.ts` | Qué se ve (mes o período), agrupado por día y compra, resumen del buscador por moneda, lo de otros a la compra más cercana sin repetir lo tuyo, total real y tu parte, lupa y orden por grupos de una compra |
 | `sugerencias.ts` | Productos al inicio de palabra, lugares y marcas frecuentes, último precio, categoría sugerida |
 | `grupos.ts` | Grupo por palabras (la más larga gana), "té" entero, lo aprendido primero, grupos borrados |
 | `ubicacion.ts` | Lugar más cercano a menos de 150 m |
