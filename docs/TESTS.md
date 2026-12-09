@@ -28,7 +28,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.28.9: 184 tests + 22 de reglas)
+## Qué se prueba (1.28.10: 188 tests + 22 de reglas)
 
 ### Lógica pura
 
@@ -82,6 +82,7 @@ Para comprobar que los tests sirven se rompieron dos reglas a propósito (ítems
 | `App` | Arranca en el formulario de gasto y al cerrarlo quedan Movimientos y las pestañas; "Guardar y pagar" abre Pagar y al confirmar avisa lo pagado; borrar desde el formulario con Deshacer; comprar desde la lista abre el gasto con el ítem, al guardar lo tilda y al pagar cierra la lista; borrar un gasto de la lista lo vuelve a pendiente y Deshacer lo tilda; una factura que vence mañana aparece en Alertas y Pagar la abre; la calculadora se marca sola y otra pestaña la cierra. `listaCompras` son espías y la pantalla de listas un botón (`vi.mock`) |
 | `FormMovimiento` | Cantidad: total = precio × cantidad; promo 3x2 sugiere 3 y muestra el ahorro; producto ya comprado trae precio y categoría; "Guardar y pagar" guarda y abre Pagar; sin precio avisa y no guarda; cerrar con algo escrito pide confirmar; factura en 3 cuotas por pagar con número; editar una cuota con "Solo esta" y con "Esta y las siguientes"; corregir lo de otro muestra lo que cargó y no toca tus gastos |
 | `Movimientos` | La última compra abierta y las anteriores plegadas con su total; el período arranca en "Un año", un filtro aplicado queda con ✕ y quitarlo vuelve a mostrar todo; "Otros" de gastos y de ingresos se distinguen en los chips; lo que compró otro miembro aparece en tu compra con quién lo compró y el pie separa "Total" de "Solo lo tuyo"; el dueño de la lista lo toca para corregirlo; la corrección del dueño se aplica a tu gasto. Lo de otros llega con `CompradosDeOtros` reemplazado por datos fijos (`vi.mock`), sin Firebase |
+| `Pagar` | Las cuotas aparecen solo con tarjeta de crédito; la tarjeta de otra persona la pone de pagadora y volver a otro método la saca; "Mitad" con otro pagador calcula lo que le debés con el total y lo guarda en cada gasto; confirmar el pago de una factura la deja pagada |
 | `Ajustes` | Borrar una categoría no pide confirmar y Deshacer la devuelve; un grupo borrado vuelve a su lugar con Deshacer; una etiqueta nueva se renombra y se fija para los gastos nuevos. El aviso se toma con `registrarAvisos` |
 | `VistaLista` | Por grupos cada pendiente bajo su grupo y lo comprado abajo con quién lo compró y el total; agregar propone el grupo y lo deja en "Recién agregados"; "Agregar y comprar" abre el gasto; el lápiz corrige nombre, cantidad y marca; quitar con ✕ y Deshacer; elegir el grupo desde el chip; buscar por quien agregó esconde lo comprado; volver a pendientes ofrece borrar el gasto y si no lo desvincula; permisos de un miembro común y lista cerrada. `listaCompras` se reemplaza por una lista en memoria (`vi.mock`), sin Firebase |
 
@@ -93,12 +94,6 @@ Solo las pantallas con lógica propia y sin Firebase:
 
 **`FormMovimiento`**
 - La etiqueta fija viene puesta en un gasto nuevo.
-
-**`Pagar`**
-- Las cuotas aparecen solo con tarjeta de crédito.
-- Elegir la tarjeta de otra persona la pone de pagadora; volver a otro método la saca.
-- "Mitad" calcula "Le debés" con el total de la compra.
-- Confirmar el pago de una factura la deja pagada.
 
 **`HojaCambio`**
 - Propone lo recibido con la cotización de Ajustes hasta que se escribe, y muestra "1 US$ = $ …".
