@@ -16,6 +16,8 @@ export default defineConfig({
       },
       {
         plugins: [react()],
+        // Lo que vite.config.ts define para Ajustes (versión y fecha de publicación).
+        define: { __APP_VERSION__: '"test"', __APP_FECHA__: '"2026-01-01T00:00:00Z"' },
         test: {
           name: 'pantallas',
           include: ['src/**/*.test.tsx'],
