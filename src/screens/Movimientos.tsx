@@ -463,6 +463,14 @@ export function Movimientos(props: Props) {
     </li>
   )
 
+  // Las categorías del filtro. Hay nombres repetidos entre gastos e ingresos ("Otros"): si se ven los dos, el chip dice cuál es.
+  const catsVisibles = categorias.filter((c) => !filtros.tipo || c.tipo === filtros.tipo)
+  const nombreCat = (c: (typeof categorias)[number]) =>
+    catsVisibles.some((o) => o.id !== c.id && normalizar(o.nombre) === normalizar(c.nombre))
+      ? `${c.nombre} (${c.tipo === 'gasto' ? 'gastos' : 'ingresos'})`
+      : c.nombre
+  const catActiva = categorias.find((c) => c.id === filtros.categoriaId)
+
   return (
     <section className="pantalla">
       <SelectorMes mes={mes} setMes={setMes} extra={acciones} meses={mesesConMovs} />
@@ -514,9 +522,7 @@ export function Movimientos(props: Props) {
           ...(filtros.etiqueta ? [] : datos.etiquetas.map((e) => ({ etiqueta: `#${e}`, onElegir: () => setFiltros({ ...filtros, etiqueta: e }) }))),
           ...(filtros.categoriaId
             ? []
-            : categorias
-                .filter((c) => !filtros.tipo || c.tipo === filtros.tipo)
-                .map((c) => ({ etiqueta: c.nombre, onElegir: () => setFiltros({ ...filtros, categoriaId: c.id }) }))),
+            : catsVisibles.map((c) => ({ etiqueta: nombreCat(c), onElegir: () => setFiltros({ ...filtros, categoriaId: c.id }) }))),
         ]}
         activos={[
           ...(filtros.tipo
@@ -527,7 +533,7 @@ export function Movimientos(props: Props) {
           ...(filtros.categoriaId
             ? [
                 {
-                  etiqueta: categorias.find((c) => c.id === filtros.categoriaId)?.nombre ?? 'Categoría',
+                  etiqueta: catActiva ? nombreCat(catActiva) : 'Categoría',
                   onQuitar: () => setFiltros({ ...filtros, categoriaId: null }),
                 },
               ]

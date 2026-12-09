@@ -28,7 +28,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.28.2: 151 tests + 22 de reglas)
+## Qué se prueba (1.28.3: 157 tests + 22 de reglas)
 
 ### Lógica pura
 
@@ -79,6 +79,7 @@ Para comprobar que los tests sirven se rompieron dos reglas a propósito (ítems
 | Pantalla | Qué cubre |
 |---|---|
 | `FormMovimiento` | Cantidad: total = precio × cantidad; promo 3x2 sugiere 3 y muestra el ahorro; producto ya comprado trae precio y categoría; "Guardar y pagar" guarda y abre Pagar; sin precio avisa y no guarda; cerrar con algo escrito pide confirmar; factura en 3 cuotas por pagar con número; editar una cuota con "Solo esta" y con "Esta y las siguientes"; corregir lo de otro muestra lo que cargó y no toca tus gastos |
+| `Movimientos` | La última compra abierta y las anteriores plegadas con su total; el período arranca en "Un año", un filtro aplicado queda con ✕ y quitarlo vuelve a mostrar todo; "Otros" de gastos y de ingresos se distinguen en los chips; lo que compró otro miembro aparece en tu compra con quién lo compró y el pie separa "Total" de "Solo lo tuyo"; el dueño de la lista lo toca para corregirlo; la corrección del dueño se aplica a tu gasto. Lo de otros llega con `CompradosDeOtros` reemplazado por datos fijos (`vi.mock`), sin Firebase |
 
 Ayudantes: `src/test/ConDatos.tsx` dibuja la pantalla con los datos reactivos y los diálogos; `baseNueva()` y `guardados()` están en `src/test/fabricas.ts`.
 
@@ -107,10 +108,6 @@ Solo las pantallas con lógica propia y sin Firebase:
 
 **`CampoEtiquetas`**
 - Enter o coma agrega la etiqueta; si ya existe con otra forma ("brasil"), usa la existente.
-
-**`Buscador` / `Movimientos`**
-- Un chip aplicado pasa a la izquierda con ✕; el período por defecto es "Un año".
-- Las compras anteriores aparecen plegadas, con su total; la última, abierta.
 
 **`Resumen` / `Saldos` / `SelectorMes`**
 - Comparación con el mes anterior ("+28% vs octubre") y barra roja al pasarse del presupuesto.
