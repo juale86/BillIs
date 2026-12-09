@@ -7,6 +7,8 @@ interface Props {
   /** Si viene, el modal pide un texto (ej. renombrar) y lo devuelve al confirmar. */
   valorInicial?: string
   etiquetaConfirmar: string
+  /** Por defecto "Cancelar". */
+  etiquetaCancelar?: string
   /** Acción destructiva: el botón se pinta de rojo. */
   peligro?: boolean
   /** Teclado del teléfono para el texto. */
@@ -19,7 +21,7 @@ interface Props {
 }
 
 /** Diálogo centrado para confirmar una acción o pedir un texto. */
-export function Modal({ titulo, children, valorInicial, etiquetaConfirmar, peligro, inputMode, placeholder, vacioOk, onConfirmar, onCancelar }: Props) {
+export function Modal({ titulo, children, valorInicial, etiquetaConfirmar, etiquetaCancelar = 'Cancelar', peligro, inputMode, placeholder, vacioOk, onConfirmar, onCancelar }: Props) {
   const [valor, setValor] = useState(valorInicial ?? '')
   const ref = useRef<HTMLInputElement>(null)
   const conTexto = valorInicial !== undefined
@@ -62,7 +64,7 @@ export function Modal({ titulo, children, valorInicial, etiquetaConfirmar, pelig
         )}
         <div className="modal-botones">
           <button type="button" className="cancelar" onClick={onCancelar}>
-            Cancelar
+            {etiquetaCancelar}
           </button>
           <button type="submit" className={'primario' + (peligro ? ' boton-peligro' : '')} disabled={conTexto && !vacioOk && !valor.trim()}>
             {etiquetaConfirmar}

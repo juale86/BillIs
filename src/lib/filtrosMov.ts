@@ -35,12 +35,12 @@ export function enPeriodo(mesMov: number, periodo: Periodo, mesVisto: number, me
 export const hayFiltrosMov = (f: FiltrosMov) =>
   f.texto !== '' || f.tipo !== null || f.categoriaId !== null || f.pagoOtro || f.etiqueta !== null
 
-/** Texto en producto, marca, comentario, lugar y etiquetas; más los filtros por chip. */
+/** Texto en producto, marca, comentario, lugar, etiquetas y nº de factura; más los filtros por chip. */
 export function filtrarMovs(movs: Movimiento[], f: FiltrosMov, yoId: Id | undefined): Movimiento[] {
   const q = normalizar(f.texto)
   return movs.filter(
     (m) =>
-      (!q || normalizar(`${m.descripcion} ${m.marca ?? ''} ${m.comentario ?? ''} ${m.lugar ?? ''} ${(m.etiquetas ?? []).join(' ')}`).includes(q)) &&
+      (!q || normalizar(`${m.descripcion} ${m.marca ?? ''} ${m.comentario ?? ''} ${m.lugar ?? ''} ${(m.etiquetas ?? []).join(' ')} ${m.nroFactura ?? ''}`).includes(q)) &&
       (f.etiqueta === null || tieneEtiqueta(m, f.etiqueta)) &&
       (f.tipo === null || m.tipo === f.tipo) &&
       (f.categoriaId === null || m.categoriaId === f.categoriaId) &&

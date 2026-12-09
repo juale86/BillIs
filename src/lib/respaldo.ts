@@ -50,7 +50,7 @@ export async function exportarCSV() {
   ])
   const nombre = (lista: { id: string; nombre: string }[], id?: string) => lista.find((x) => x.id === id)?.nombre ?? ''
   const dec = (c?: number) => (c === undefined ? '' : (c / 100).toFixed(2).replace('.', ','))
-  const cab = ['Fecha', 'Tipo', 'Producto', 'Marca', 'Comentario', 'Categoría', 'Cantidad', 'Precio unitario', 'Promo', 'Total', 'Mi parte', 'Moneda', 'Cuotas', 'Lugar/Origen', 'Ubicación', 'Método', 'Pagador', 'Compartido con', 'Compra', 'Etiquetas']
+  const cab = ['Fecha', 'Tipo', 'Producto', 'Marca', 'Comentario', 'Categoría', 'Cantidad', 'Precio unitario', 'Promo', 'Total', 'Mi parte', 'Moneda', 'Cuotas', 'Lugar/Origen', 'Ubicación', 'Método', 'Pagador', 'Compartido con', 'Compra', 'Etiquetas', 'Nº factura']
   const filas = movs
     .filter((m) => !m.borradoEn)
     .sort((a, b) => a.fecha - b.fecha)
@@ -75,6 +75,7 @@ export async function exportarCSV() {
       nombre(personas, m.contraparteId),
       m.compraId,
       m.etiquetas?.join(', '),
+      m.nroFactura,
     ])
   // Separador ";" para que Excel en español lo abra bien.
   const csv = [cab, ...filas].map((f) => f.map(csvCelda).join(';')).join('\n')

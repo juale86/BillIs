@@ -509,7 +509,7 @@ function Bienvenida() {
       }}
     >
       <h1>BillIs</h1>
-      <p>Anotá gastos e ingresos en segundos. Todo queda en este teléfono.</p>
+      <p>La lista del súper compartida que, encima, te lleva las cuentas. Tus gastos quedan solo en este teléfono.</p>
       <label className="campo">
         <span>¿Cómo te llamás?</span>
         <input value={nombre} autoFocus onChange={(e) => setNombre(e.target.value)} placeholder="Tu nombre" />

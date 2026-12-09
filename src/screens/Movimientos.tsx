@@ -244,10 +244,11 @@ export function Movimientos(props: Props) {
     const conOtros = ajenos.length > 0 ? 'Total' : null
     const p = g[0]
     const cuota = p.factura && p.factura.de > 1 ? `cuota ${p.factura.cuota} de ${p.factura.de}` : null
+    const nro = p.nroFactura ? `Nº ${p.nroFactura}` : null
     const pago = enCurso
       ? 'En curso: tocá para pagar'
       : p.porPagar
-        ? ['Por pagar', cuota].filter(Boolean).join(', ')
+        ? ['Por pagar', cuota, nro].filter(Boolean).join(', ')
         : [
           (metodoDe(p) ?? 'Sin método'),
           p.cuotas && `${p.cuotas.cantidad} cuotas`,
@@ -255,6 +256,7 @@ export function Movimientos(props: Props) {
           p.pagadorId && p.pagadorId !== yo?.id && metodos.find((x) => x.id === p.metodoPagoId)?.titularId !== p.pagadorId && `pagó ${nombre(p.pagadorId)}`,
           p.contraparteId && p.parte?.modo !== 'todo' && `con ${nombre(p.contraparteId)}`,
           cuota,
+          nro,
         ]
           .filter(Boolean)
           .join(', ')

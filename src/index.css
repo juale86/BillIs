@@ -356,6 +356,19 @@ button:disabled {
   color: var(--lapiz);
 }
 
+/* Nº de factura: la etiqueta queda a la vista aunque el campo esté escrito. */
+.nro-factura {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-s);
+  color: var(--lapiz);
+}
+.nro-factura input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Cantidad mayor que 1: el monto es por unidad y el total importa. */
 .calculo.destacado {
   font-size: var(--t-l);

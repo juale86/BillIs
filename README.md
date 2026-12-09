@@ -63,6 +63,8 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 ### Facturas por pagar
 - En un gasto nuevo, el interruptor **Factura por pagar** pide el **vencimiento** y la cantidad de **cuotas**: carga una por mes, por pagar (ideal para un plan de pagos, el alquiler del contrato o una factura que llega antes de pagarla).
 - En Movimientos dicen "vence 16/11" y "Por pagar, cuota 1 de 3" (en rojo si vencieron); tocando el Total se pagan con el mismo formulario de Pagar.
+- **Nº de factura** opcional: se ve al pie ("Por pagar, cuota 1 de 3, Nº 0001-55"), se encuentra con la lupa y sale en el CSV.
+- Al **editar una cuota**, la app pregunta si el cambio va **solo para esa o también para las que siguen** (monto, nombre, número, vencimiento…). A las siguientes solo les llega lo que cambiaste.
 - La **campanita** avisa las que vencen en los próximos 3 días o ya vencieron, con un botón **Pagar**. Resumen muestra cuánto queda por pagar en el mes.
 
 ### Deudas compartidas

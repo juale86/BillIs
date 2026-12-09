@@ -10,6 +10,8 @@ interface PedidoDialogo {
   texto?: string
   /** Texto del botón que acepta. */
   boton?: string
+  /** Texto del botón que cancela (por defecto "Cancelar"). */
+  cancelar?: string
   /** Acción destructiva: botón rojo. */
   peligro?: boolean
   /** Solo al pedir texto: lo que ya viene escrito y el teclado del teléfono. */

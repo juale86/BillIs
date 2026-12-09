@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
 import { CamposPromo, type TipoPromo } from './CamposPromo'
 import { avisar } from '../lib/avisos'
 import { claveMes, nombreMes, sumarMeses } from '../lib/calculos'
+import { cambioCopiable, copiarASiguientes, cuotasSiguientes } from '../lib/facturas'
 import { aInputFecha, desdeInput, fmtFecha } from '../lib/fecha'
 import { confirmar, pedirTexto } from '../lib/dialogos'
 import { db, normalizar, nuevoBase, personaPorNombre, uuid } from '../db/db'
@@ -140,6 +141,7 @@ export function FormMovimiento({
   // Factura: se carga por pagar, una por mes durante las cuotas que se indiquen; la fecha es el vencimiento.
   const [esFactura, setEsFactura] = useState(false)
   const [cuotasFactura, setCuotasFactura] = useState('1')
+  const [nroFactura, setNroFactura] = useState(editando?.nroFactura ?? '')
   const [promoTipo, setPromoTipo] = useState<TipoPromo>(ini?.promo?.tipo ?? '')
   const [promoA, setPromoA] = useState(() => {
     const p = ini?.promo
@@ -471,6 +473,7 @@ export function FormMovimiento({
         compraId,
         listaItem: editando?.listaItem ?? prefill?.listaItem,
         factura: editando?.factura,
+        nroFactura: (factura || editando?.factura) && nroFactura.trim() ? nroFactura.trim() : undefined,
         porPagar: editando?.porPagar,
         etiquetas: etiquetas.length ? etiquetas : undefined,
       }
@@ -501,8 +504,29 @@ export function FormMovimiento({
         return onCerrar()
       }
       // Editando: se guarda lo primero que se cargó y quién hizo el último cambio.
-      if (editando) mov.historial = historialAlEditar(editando, mov, nombreYo, categorias)
-      await db.movimientos.put(mov)
+      // Factura en cuotas: lo que cambió se puede llevar también a las cuotas que siguen.
+      let siguientes: Movimiento[] = []
+      if (editando) {
+        mov.historial = historialAlEditar(editando, mov, nombreYo, categorias)
+        const quedan = cuotasSiguientes(movimientos, editando)
+        if (quedan.length && cambioCopiable(editando, mov)) {
+          const de = editando.factura!.de
+          const desde = quedan[0].factura!.cuota
+          const hasta = quedan.at(-1)!.factura!.cuota
+          const todas = await confirmar({
+            titulo: '¿Cambiar también las cuotas que siguen?',
+            texto: desde === hasta ? `La cuota ${desde} de ${de}.` : `Las cuotas ${desde} a ${hasta} de ${de}.`,
+            boton: 'Esta y las siguientes',
+            cancelar: 'Solo esta',
+          })
+          if (todas)
+            siguientes = copiarASiguientes(editando, mov, quedan).map((s, i) => ({
+              ...s,
+              historial: historialAlEditar(quedan[i], s, nombreYo, categorias),
+            }))
+        }
+      }
+      await db.movimientos.bulkPut([mov, ...siguientes])
       onGuardadoMov?.(mov)
       // En otro mes no se vería en la lista: el aviso lo dice y lleva a ese mes.
       const otroMes = mes !== undefined && setMes && claveMes(fecha) !== mes ? claveMes(fecha) : null
@@ -510,6 +534,7 @@ export function FormMovimiento({
       const enMes = otroMes === null ? '' : ` en ${nombreMes(otroMes)}`
 
       if (editando) {
+        if (siguientes.length) avisar(`Factura cambiada: ${siguientes.length + 1} cuotas`)
         if (otroMes !== null && claveMes(editando.fecha) !== claveMes(fecha)) avisar(`Movido a ${nombreMes(otroMes)}`, verMes, 'Ver')
         return onCerrar()
       }
@@ -803,6 +828,18 @@ export function FormMovimiento({
             Factura, cuota {editando.factura.cuota} de {editando.factura.de}, {editando.porPagar ? 'por pagar' : 'pagada'}. La fecha es el
             vencimiento.
           </p>
+        )}
+        {(factura || editando?.factura) && (
+          <label className="campo nro-factura">
+            <span>Nº de factura</span>
+            <input
+              value={nroFactura}
+              placeholder="Opcional"
+              aria-label="Número de factura"
+              autoComplete="off"
+              onChange={(e) => setNroFactura(e.target.value)}
+            />
+          </label>
         )}
 
         <div className="fila">

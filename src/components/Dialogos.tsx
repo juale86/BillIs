@@ -20,6 +20,7 @@ export function Dialogos() {
       inputMode={d.inputMode}
       placeholder={d.placeholder}
       etiquetaConfirmar={d.boton ?? 'Aceptar'}
+      etiquetaCancelar={d.cancelar}
       peligro={d.peligro}
       onConfirmar={(v) => d.responder(v)}
       onCancelar={() => d.responder(null)}

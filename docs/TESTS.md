@@ -16,7 +16,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) también los corre en cada push 
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.27.1: 116 tests)
+## Qué se prueba (1.28.0: 120 tests)
 
 ### Lógica pura
 
@@ -34,6 +34,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) también los corre en cada push 
 | `grupos.ts` | Grupo por palabras (la más larga gana), "té" entero, lo aprendido primero, grupos borrados |
 | `ubicacion.ts` | Lugar más cercano a menos de 150 m |
 | `dialogos.ts` | Confirmar y pedir texto, uno por vez, cancelar al desmontar |
+| `facturas.ts` | Cuotas que siguen de la misma factura; al editar una, a las siguientes solo les llega lo que cambió, tu parte se recalcula y el vencimiento se corre mes a mes |
 | `historial.ts` | Qué campos cambiaron, historial al editar, comprados viejos, cómo se lee cada campo |
 
 ### Con la base local (Dexie)

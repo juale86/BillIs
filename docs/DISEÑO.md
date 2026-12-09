@@ -110,7 +110,8 @@ Enteros en centavos. Se muestran con `Intl` `es-AR` ($ 1.234,56).
 - Cuentan en Gastos y en Resumen en el mes en que vencen, pagadas o no. Resumen agrega "Facturas por pagar este mes: $X".
 - En Movimientos van en el día del vencimiento: en lugar de la hora dicen "vence 16/11" (o "venció 10/11" si pasó sin pagar), y al pie **"Por pagar, cuota 1 de 3"**, en azul; vencidas, en rojo. Tocar el Total abre **Pagar** (método, cuotas de tarjeta, pagador, tu parte) con "Confirmar pago"; al confirmar deja de estar por pagar ("Factura pagada: $41.000 con Débito"). Pagada, el pie muestra el método y "cuota 1 de 3".
 - **Campanita**: avisa cada factura por pagar que venció o vence en los próximos 3 días ("Plan AFIP vence el lunes 16: $20.000. **Pagar**"). Pagar abre la hoja de pago; la ✕ la descarta hasta cerrar la app.
-- Editar una cuota cambia solo esa (la nota del formulario dice "Factura, cuota 2 de 3, por pagar"); borrarla también. Para cambiar todas hay que editarlas de a una.
+- **Nº de factura** (desde 1.28): campo opcional "Nº de factura" (texto libre, `nroFactura`) al cargar una factura y al editar una cuota; la etiqueta queda a la izquierda para que se entienda con el campo escrito. Se copia a todas las cuotas al crearlas, se ve al pie ("Por pagar, cuota 1 de 3, Nº 0001-55"), lo encuentra la lupa y sale en el CSV (columna "Nº factura"). Solo en facturas, no en cualquier gasto.
+- **Editar una cuota** (la nota del formulario dice "Factura, cuota 2 de 3, por pagar"). Desde 1.28, si quedan cuotas después y cambiaste algo que se puede copiar, al guardar pregunta **"¿Cambiar también las cuotas que siguen?"** ("Las cuotas 3 a 6 de 6") con **Solo esta** / **Esta y las siguientes**. Las anteriores no se tocan. A las siguientes **solo les llega lo que cambió** (producto, marca, comentario, categoría, cantidad, precio, promo, total, moneda, lugar, etiquetas, nº de factura), así no se pisa lo que se había corregido a mano en otra cuota; si cambió el total se recalcula tu parte de cada una, y si cambió el vencimiento cada una pasa al mismo día de su mes (`copiarASiguientes` en `lib/facturas.ts`). Método, pagador, tu parte y si está pagada son de cada cuota y no se copian. Cada una guarda su historial. Aviso: "Factura cambiada: 3 cuotas". Borrar sigue siendo de a una.
 
 ## Listas de compras compartidas
 
@@ -198,15 +199,25 @@ Ajustes → Apariencia: Automático (sigue al sistema) / Claro / Oscuro. Se guar
 
 ## Fuera de v1 (el modelo lo admite)
 
-Gastos recurrentes sin fin (las facturas de 1.24 tienen una cantidad fija de cuotas), nº de factura, editar todas las cuotas juntas, día de cierre de tarjeta (`MetodoPago.diaCierre`), cuotas en dólares, gráficos, búsqueda en movimientos, historial de precios, sincronización de gastos.
+Gastos recurrentes sin fin, gráficos y sincronización de gastos entre teléfonos (explicados en "Pendientes para charlar"). Descartado (2026-12-09): día de cierre de tarjeta (`MetodoPago.diaCierre` queda sin uso).
+
+## Decidido, para hacer (2026-12-09)
+
+Hecho en 1.28: número de factura opcional y editar las cuotas que siguen de una factura (ver "Facturas por pagar").
+
+- **Orden de los grupos** desde Ajustes.
+- **Historial de precios** de un producto (la búsqueda en varios meses ya existe desde 1.25).
+- **"Solo ver"**: al aprobar a alguien que pide unirse, un botón **Solo ver** además de aceptar/rechazar; entra sin permisos (hoy un miembro nuevo puede agregar).
+- **Interés al pagar un ticket en cuotas** en Pagar (hoy se reparten sin interés; en el formulario de un gasto suelto ya se puede).
+- **Donaciones** con Cafecito o Mercado Pago.
+- **Cuotas en dólares** (hoy solo ARS).
 
 ## Pendientes para charlar
 
-- Cambiar el orden de los grupos desde Ajustes. ¿Compartir los grupos con la lista en vez de por teléfono?
-- Historial de precios / búsqueda en varios meses (hoy la lupa de Movimientos busca solo en el mes visible).
-- Link de "solo ver" para una lista (opción C de permisos), además del link con aprobación.
-- Quién puede "Volver a pendientes" un ítem que compró otra persona (hoy: cualquiera con permiso de comprar).
-- ~~"Pagar" un ticket completo en cuotas~~: resuelto en 1.8.1 (cuotas dentro del método, se reparten por producto sin interés). Pendiente: interés al pagar un ticket en cuotas.
-- Qué pasa con tus gastos vinculados a una lista si te sacan de ella o se borra (hoy el gasto queda y el vínculo se ignora).
-- Tickets con productos en pesos y dólares mezclados en "Pagar".
-- Monetización (consultado 2026-11-07): AdSense requiere dominio propio (no acepta github.io); AdMob requiere app nativa (Capacitor + Play Store). Alternativas: donaciones (Cafecito / Mercado Pago), freemium, patrocinio. Nunca anuncios en el formulario ni en la lista.
+- **Gastos vinculados a una lista.** Al comprar un ítem de una lista compartida, tu gasto queda unido a ese ítem (`listaItem`): si cambiás el precio del gasto cambia en la lista, y si lo borrás el ítem vuelve a pendientes. Si el dueño te saca de la lista o la borra, hoy el gasto queda en tus movimientos y la unión se ignora sin aviso. Falta decidir si alcanza o si el gasto debería decir algo como "era de la lista Súper, ya no tenés acceso". Recomendación: dejarlo así (no se pierde nada y casi no pasa).
+- **Gráficos**: charlarlo más adelante.
+- ¿Compartir los grupos con la lista en vez de por teléfono?
+- **Gastos recurrentes sin fin**: hoy una factura pide cuántas cuotas son (1 a 60). Un recurrente no tendría final (alquiler, Netflix, gimnasio): la app crearía el de cada mes sola hasta darlo de baja.
+- **Sincronización de gastos**: hoy los gastos viven solo en el teléfono (Dexie); solo listas y tareas van a Firebase. Para cambiar de teléfono o usar una tablet hay que exportar el respaldo e importarlo. Sincronizar sería guardarlos también en Firebase con la cuenta de Google, para verlos en cualquier dispositivo. Es el cambio más grande de la lista y los gastos dejan de estar solo en el teléfono.
+
+Decidido no hacer por ahora: cambiar quién puede "Volver a pendientes" un ítem que compró otra persona (sigue: cualquiera con permiso de comprar); tickets con pesos y dólares mezclados en Pagar (un ticket es de una sola moneda).

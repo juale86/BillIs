@@ -81,6 +81,8 @@ export interface Movimiento extends Base {
   historial?: Historial
   /** Factura (gasto): una de las `de` cuotas mensuales que se cargaron juntas; `fecha` es su vencimiento. */
   factura?: { serieId: Id; cuota: number; de: number }
+  /** Factura: número que figura en el papel (opcional, texto libre: "0001-00012345"). */
+  nroFactura?: string
   /** Cambio de moneda: lo que entró. `moneda` y `totalCent` son lo que salió (ej. vendiste US$ 500 → recibiste $ 725.000). */
   cambio?: { moneda: Moneda; totalCent: number }
   /** Factura todavía sin pagar: Pagar la marca como pagada. */
