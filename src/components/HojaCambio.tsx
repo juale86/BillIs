@@ -4,7 +4,7 @@ import { NOMBRE_MONEDA, type Moneda, type Movimiento } from '../db/types'
 import { avisar } from '../lib/avisos'
 import { convertir } from '../lib/conversor'
 import type { Datos } from '../lib/datos'
-import { aInputFecha, desdeInput } from '../lib/fecha'
+import { aInputFecha, ahora, desdeInput } from '../lib/fecha'
 import { CampoFecha } from './CampoFecha'
 import { conMiles, fmt, montoAInput, parseMonto, simbolo } from '../lib/money'
 import { BotonCerrar } from './BotonCerrar'
@@ -53,7 +53,7 @@ export function HojaCambio({ datos, editando, onBorrar, onCerrar }: Props) {
     if (!cSale || cSale <= 0) return setError('¿Cuánto cambiaste?')
     if (!cEntra || cEntra <= 0) return setError('¿Cuánto recibiste?')
     const descripcion = `${vendi ? 'Venta' : 'Compra'} de ${nombreExt}`
-    const base = editando ? { ...editando, modificadoEn: Date.now() } : nuevoBase()
+    const base = editando ? { ...editando, modificadoEn: ahora() } : nuevoBase()
     await db.movimientos.put({
       ...base,
       tipo: 'cambio',

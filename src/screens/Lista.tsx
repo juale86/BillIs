@@ -6,21 +6,18 @@ import { BotonCompartir, Invitacion, Login } from '../components/Compartir'
 import { setAjuste } from '../db/db'
 import type { Movimiento } from '../db/types'
 import type { Datos } from '../lib/datos'
+import { crearLista, sincronizacionDisponible, useMisListas, useUsuario } from '../lib/listaCompras'
 import {
   esDeTareas,
-  crearLista,
   esDueno,
   extraerListaId,
   guardarOrden,
   leerOrden,
   olvidarRecientes,
-  sincronizacionDisponible,
-  useMisListas,
-  useUsuario,
   type FiltrosLista,
   type ItemLista,
   type OrdenLista,
-} from '../lib/listaCompras'
+} from '../lib/listas'
 import { OPCIONES_ORDEN } from '../lib/orden'
 import { ListasCerradas, MenuListas } from './lista/MenuListas'
 import { VistaLista } from './lista/VistaLista'

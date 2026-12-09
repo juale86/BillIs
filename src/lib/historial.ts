@@ -1,7 +1,7 @@
 import { db, normalizar, nuevoBase } from '../db/db'
 import type { Categoria, GastoCargado, Historial, Movimiento } from '../db/types'
 import { fmtDiaSemana, fmtHora } from './fecha'
-import type { ItemLista } from './listaCompras'
+import type { ItemLista } from './listas'
 import { fmt } from './money'
 import { describirPromo, miParte } from './promo'
 
@@ -46,6 +46,28 @@ export function cargaDeItem(it: ItemLista): GastoCargado {
     comentario: null,
     categoria: null,
     cargadoEn: it.modificadoEn,
+  }
+}
+
+/**
+ * Al revés de cargaDe: lo cargado como campos de un gasto, para abrir el formulario al corregir lo que
+ * compró otro. La categoría viaja por nombre: si no la tenés, queda "~Nombre" (se ofrece igual).
+ */
+export function movDeCarga(g: GastoCargado, categorias: Categoria[]): Partial<Movimiento> {
+  const n = g.categoria && normalizar(g.categoria)
+  const cat = n ? (categorias.find((c) => c.tipo === 'gasto' && normalizar(c.nombre) === n)?.id ?? `~${g.categoria}`) : undefined
+  return {
+    tipo: 'gasto',
+    descripcion: g.descripcion,
+    marca: g.marca ?? undefined,
+    comentario: g.comentario ?? undefined,
+    precioUnitCent: g.precioUnitCent,
+    cantidad: g.cantidad,
+    promo: g.promo ?? undefined,
+    categoriaId: cat,
+    lugar: g.lugar ?? undefined,
+    fecha: g.fecha,
+    moneda: g.moneda,
   }
 }
 

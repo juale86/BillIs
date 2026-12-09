@@ -101,14 +101,15 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 | Listas y tareas compartidas | [Firebase](https://firebase.google.com): Cloud Firestore con caché offline y Authentication (Google) |
 | PWA | [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app) (Workbox) y `@vite-pwa/assets-generator` para los íconos |
 | Tipografía | Barlow (textos) y Barlow Semi Condensed (montos), autoalojadas con Fontsource |
-| Calidad | `tsc` estricto, [oxlint](https://oxc.rs) y tests con [Vitest](https://vitest.dev) |
+| Calidad | `tsc` estricto, [oxlint](https://oxc.rs) y tests con [Vitest](https://vitest.dev): la lógica en Node, las pantallas en Chromium (Browser Mode) y las reglas de Firestore contra el emulador |
 | Publicación | GitHub Actions → GitHub Pages |
 
 ### Decisiones de arquitectura
 - **Local primero.** Todos los gastos viven en IndexedDB. Cada registro tiene ID UUID, fechas de creación y modificación, y borrado lógico, para poder sincronizar en el futuro.
 - **Montos en centavos enteros**, para evitar errores de redondeo; se muestran con `Intl.NumberFormat('es-AR')`.
 - **Firebase solo donde hace falta.** Firestore y Auth se cargan de forma diferida, recién al abrir Listas o Tareas, así el formulario abre rápido.
-- **La seguridad está en las reglas.** La clave web de Firebase es pública por diseño; los permisos los aplica [`firestore.rules`](firestore.rules) y la clave está restringida por sitio y por API.
+- **La seguridad está en las reglas.** La clave web de Firebase es pública por diseño; los permisos los aplica [`firestore.rules`](firestore.rules) y la clave está restringida por sitio y por API. Las reglas tienen sus propios tests ([`reglas/`](reglas/firestore.rules.test.ts)): alguien ajeno no ve los ítems, un miembro no se da permisos, solo el dueño aprueba, cierra y borra.
+- **Firebase separado de la lógica.** `lib/listas.ts` tiene los tipos, los permisos y el armado de lo que se guarda, sin Firebase y con tests; `lib/listaCompras.ts` solo habla con Firestore.
 
 ## Estructura
 
@@ -120,7 +121,8 @@ src/
 ├── db/                   Esquema Dexie y tipos del modelo
 └── lib/                  Cálculos (promos, cuotas, saldos), sugerencias, sesión de compra,
                           grupos de compra, historial, respaldo, tema, filtros, tareas y cliente de Firebase
-src/**/*.test.ts          Tests de Vitest, al lado del archivo que prueban
+src/**/*.test.ts(x)      Tests de Vitest al lado del archivo que prueban (.tsx: pantallas en el navegador)
+reglas/                   Tests de firestore.rules contra el emulador
 docs/DISEÑO.md            Decisiones de diseño y temas pendientes
 docs/TESTS.md             Qué se prueba y qué tests faltan
 firestore.rules           Reglas de seguridad de las listas y las tareas
@@ -150,7 +152,9 @@ Sin ese archivo la app funciona igual y solo las listas quedan desactivadas.
 | `npm run build` | Verificación de tipos y build de producción con service worker |
 | `npm run preview` | Sirve el build en `http://localhost:4173/BillIs/` |
 | `npm run lint` | Análisis estático con oxlint |
-| `npm test` | Tests de la lógica con Vitest (`npm run test:watch` los repite al guardar) |
+| `npm test` | Tests de la lógica y de las pantallas con Vitest (`npm run test:watch` los repite al guardar). La primera vez: `npx playwright install chromium` |
+| `npm run test:reglas` | Tests de `firestore.rules`: levanta el emulador de Firestore (requiere **Java 21**) |
+| `npm run cobertura` | Porcentaje de código cubierto por los tests (instala `@vitest/coverage-v8` sin sumarlo al proyecto); detalle en `coverage/index.html` |
 
 ### Emuladores de Firebase
 
@@ -165,7 +169,7 @@ El emulador de Auth reemplaza el inicio de sesión con Google por cuentas de pru
 
 ## Publicación
 
-Cada push a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que corre los tests, compila la app y la publica en GitHub Pages. Si un test falla, no se publica. La clave de Firebase se inyecta desde el secret del repositorio `VITE_FIREBASE_API_KEY`.
+Cada push a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que corre los tests (lógica, pantallas y reglas de Firestore), compila la app y la publica en GitHub Pages. Si un test falla, no se publica. La clave de Firebase se inyecta desde el secret del repositorio `VITE_FIREBASE_API_KEY`.
 
 Otras tareas:
 

@@ -14,7 +14,7 @@ import { fmt } from './lib/money'
 import { useDatos } from './lib/datos'
 import { cargaDe, cargaDeItem } from './lib/historial'
 import { hayFiltrosMov, SIN_FILTROS_MOV, type FiltrosMov } from './lib/filtrosMov'
-import type { FiltrosLista, ItemLista } from './lib/listaCompras'
+import { SIN_FILTROS_LISTA, type FiltrosLista, type ItemLista } from './lib/listas'
 import { necesitaRespaldo, pedirPersistencia } from './lib/respaldo'
 import { sesionAbierta } from './lib/sesion'
 import { Ajustes } from './screens/Ajustes'
@@ -42,7 +42,6 @@ const TITULOS: Partial<Record<Pestana, string>> = {
   lista: 'Listas',
   tareas: 'Tareas',
 }
-const SIN_FILTROS_LISTA: FiltrosLista = { texto: '', persona: null }
 const invitacionUrl = () => new URLSearchParams(location.search).get('lista')
 const invitacionTareasUrl = () => new URLSearchParams(location.search).get('tareas')
 

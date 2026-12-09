@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Movimiento } from '../db/types'
 import { dia, mov } from '../test/fabricas'
-import { copiarASiguientes, cuotasSiguientes } from './facturas'
+import { copiarASiguientes, cuotasDeFactura, cuotasSiguientes } from './facturas'
 
 /** Una factura de `de` cuotas que vencen el `d` de cada mes desde enero de 2027. */
 function serie(de: number, d = 10, c: Partial<Movimiento> = {}) {
@@ -9,6 +9,18 @@ function serie(de: number, d = 10, c: Partial<Movimiento> = {}) {
     mov({ descripcion: 'Plan AFIP', fecha: dia(2027, i + 1, d), factura: { serieId: 's1', cuota: i + 1, de }, porPagar: true, ...c }),
   )
 }
+
+describe('cuotasDeFactura', () => {
+  it('una por mes, cada una por pagar y en su propia compra, todas de la misma factura', () => {
+    const cuotas = cuotasDeFactura(mov({ fecha: dia(2027, 1, 31), compraId: 'enCurso', metodoPagoId: 'visa' }), 3, 'yo')
+    expect(cuotas.map((c) => new Date(c.fecha).getDate())).toEqual([31, 28, 31])
+    expect(cuotas.map((c) => c.factura!.cuota)).toEqual([1, 2, 3])
+    expect(new Set(cuotas.map((c) => c.factura!.serieId)).size).toBe(1)
+    expect(new Set(cuotas.map((c) => c.id)).size).toBe(3)
+    expect(cuotas.some((c) => c.compraId === 'enCurso' || c.metodoPagoId)).toBe(false)
+    expect(cuotas.every((c) => c.porPagar && c.pagadorId === 'yo')).toBe(true)
+  })
+})
 
 describe('cuotasSiguientes', () => {
   it('trae solo las que siguen de la misma factura, sin las borradas y en orden', () => {

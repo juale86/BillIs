@@ -1,22 +1,34 @@
 # Tests
 
 ```bash
-npm test             # una vez (lo que hay que correr antes de subir)
-npm run test:watch   # se repiten al guardar
+npm test               # lógica y pantallas, una vez (lo que hay que correr antes de subir)
+npm run test:watch     # se repiten al guardar
+npm run test:reglas    # reglas de Firestore contra el emulador (Java 21)
+npm run cobertura      # porcentaje cubierto; detalle en coverage/index.html
 ```
 
-GitHub Actions (`.github/workflows/deploy.yml`) también los corre en cada push a `main`, antes de compilar: si alguno falla, esa versión no se publica.
+Hay tres grupos, cada uno con su entorno:
+
+| Grupo | Archivos | Dónde corre |
+|---|---|---|
+| Lógica (`logica`) | `src/**/*.test.ts` | Node, con IndexedDB en memoria (`fake-indexeddb`) |
+| Pantallas (`pantallas`) | `src/**/*.test.tsx` | Chromium de verdad con Vitest Browser Mode, 360×760 (la primera vez: `npx playwright install chromium`) |
+| Reglas | `reglas/*.test.ts` | Node, contra el emulador de Firestore (`vitest.reglas.config.ts`) |
+
+GitHub Actions (`.github/workflows/deploy.yml`) corre los tres en cada push a `main`, antes de compilar: si alguno falla, esa versión no se publica.
+
+La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run cobertura` la instala sin guardarla (y el próximo `npm install` la saca). En 1.28.1: **32 % de todo `src`** (era 20 % en 1.28.0) y **66 % de `src/lib` + `src/db`** (era 62 %). Lo que falta es sobre todo pantallas y la parte de Firebase de `listaCompras.ts` y `tareas.ts`, que se cubre con los tests de reglas.
 
 ## Criterios
 
 - **Pocos y claros.** Cada test prueba algo que se puede contar en una frase ("si el mes es más corto, va al último día") y su nombre es esa frase. Mientras menos tests, más fácil entender qué se prueba.
 - **Sin tests para lo trivial**: íconos, constantes y archivos de pocas líneas sin lógica (`IconoLapiz`, `BotonCerrar`, `orden.ts`, `cantidad.ts`…).
-- **Nada de Firebase**: `listaCompras.ts`, `tareas.ts` y las pantallas de listas y tareas no se prueban con Vitest. Las reglas de Firestore se prueban a mano con los emuladores (ver `CLAUDE.md`).
+- **Firebase solo en las reglas.** `listaCompras.ts`, `tareas.ts` y las pantallas de listas y tareas no se prueban con Vitest: hablan con Firestore. Lo que deciden (permisos, cómo se arma un ítem, la corrección del dueño) está en `listas.ts`, sin Firebase, y se prueba como el resto. Quién puede leer y escribir qué se prueba contra el emulador en `reglas/`.
 - Los tests van **al lado del archivo** que prueban (`money.ts` → `money.test.ts`).
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.28.0: 120 tests)
+## Qué se prueba (1.28.1: 143 tests + 22 de reglas)
 
 ### Lógica pura
 
@@ -34,8 +46,9 @@ GitHub Actions (`.github/workflows/deploy.yml`) también los corre en cada push 
 | `grupos.ts` | Grupo por palabras (la más larga gana), "té" entero, lo aprendido primero, grupos borrados |
 | `ubicacion.ts` | Lugar más cercano a menos de 150 m |
 | `dialogos.ts` | Confirmar y pedir texto, uno por vez, cancelar al desmontar |
-| `facturas.ts` | Cuotas que siguen de la misma factura; al editar una, a las siguientes solo les llega lo que cambió, tu parte se recalcula y el vencimiento se corre mes a mes |
-| `historial.ts` | Qué campos cambiaron, historial al editar, comprados viejos, cómo se lee cada campo |
+| `facturas.ts` | Una cuota por mes, cada una por pagar y en su propia compra; cuotas que siguen de la misma factura; al editar una, a las siguientes solo les llega lo que cambió, tu parte se recalcula y el vencimiento se corre mes a mes |
+| `historial.ts` | Qué campos cambiaron, historial al editar, comprados viejos, cómo se lee cada campo, lo cargado de vuelta a campos de un gasto |
+| `listas.ts` | Permisos (dueño, miembro de compras o de tareas, los que da el dueño), link o código de la lista, ítem nuevo, comprar sin gasto, la corrección guarda lo original una sola vez, totales por moneda, búsqueda |
 
 ### Con la base local (Dexie)
 
@@ -47,19 +60,33 @@ GitHub Actions (`.github/workflows/deploy.yml`) también los corre en cada push 
 | `etiquetas.ts` | Sin mayúsculas ni acentos, limpieza, renombrar y borrar en todos lados |
 | `historial.ts` | `aplicarCorreccion`: la corrección del dueño llega a tu gasto, la categoría por nombre |
 
-## Pendiente: pantallas, con Vitest Browser Mode
+### Reglas de Firestore (`reglas/firestore.rules.test.ts`, contra el emulador)
 
-Para más adelante. Se van a escribir con **Vitest Browser Mode** (la pantalla en un navegador de verdad, no simulado). Solo las pantallas con lógica propia y sin Firebase:
+| Tema | Qué cubre |
+|---|---|
+| Quién ve | Sin sesión, nada; alguien ajeno con el link ve el nombre de la lista pero no los ítems; un miembro ve todo |
+| Unirse y salir | Pedir unirse solo a tu nombre, no meterse como miembro; solo el dueño aprueba; un miembro sale pero no saca a otro |
+| Permisos | Un miembro no se da permisos; nadie crea una lista a nombre de otro; agregar a tu nombre; corregir y quitar lo tuyo y no lo ajeno; comprar pide "comprar"; con "editar" se corrige todo; un ítem no cambia de autor |
+| Lista cerrada | Nadie agrega, solo el dueño corrige; no se reabre; solo el dueño la borra |
+| Corrección del dueño | Con la lista cerrada también; sin guardar lo original no se puede; un miembro no inventa una corrección |
+| Tareas | Se tilda a tu nombre y no al de otro; la conclusión la corrige quien la hizo; en una lista de compras no hay tareas |
+
+Para comprobar que los tests sirven se rompieron dos reglas a propósito (ítems legibles por cualquiera con sesión, comprar sin `sinInventarCorreccion`) y fallaron los dos tests que correspondían.
+
+### Pantallas (Vitest Browser Mode)
+
+| Pantalla | Qué cubre |
+|---|---|
+| `FormMovimiento` | Cantidad: total = precio × cantidad; promo 3x2 sugiere 3 y muestra el ahorro; producto ya comprado trae precio y categoría; "Guardar y pagar" guarda y abre Pagar; sin precio avisa y no guarda; cerrar con algo escrito pide confirmar; factura en 3 cuotas por pagar con número; editar una cuota con "Solo esta" y con "Esta y las siguientes"; corregir lo de otro muestra lo que cargó y no toca tus gastos |
+
+Ayudantes: `src/test/ConDatos.tsx` dibuja la pantalla con los datos reactivos y los diálogos; `baseNueva()` y `guardados()` están en `src/test/fabricas.ts`.
+
+## Pendiente: más pantallas, con Vitest Browser Mode
+
+Solo las pantallas con lógica propia y sin Firebase:
 
 **`FormMovimiento`**
-- Con cantidad mayor que 1, el total grande aparece debajo y es precio × cantidad.
-- Elegir una promo 3x2 sugiere cantidad 3 y muestra el ahorro.
-- Escribir un producto ya comprado precarga su último precio y sugiere la categoría.
-- "Factura por pagar" cambia la fecha a Vence, muestra la nota de cuotas y deja un solo botón.
-- Si el gasto empieza una compra, el botón principal es "Guardar y pagar".
-- Cerrar con algo escrito pide confirmar antes de descartar.
 - La etiqueta fija viene puesta en un gasto nuevo.
-- En modo corrección, debajo de cada campo cambiado se ve lo que había cargado la otra persona.
 
 **`Pagar`**
 - Las cuotas aparecen solo con tarjeta de crédito.

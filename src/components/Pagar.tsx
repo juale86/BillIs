@@ -4,6 +4,7 @@ import { db, normalizar, personaPorNombre } from '../db/db'
 import type { Id, ModoParte, Moneda, Movimiento, Parte } from '../db/types'
 import type { Datos } from '../lib/datos'
 import { fmt } from '../lib/money'
+import { ahora } from '../lib/fecha'
 import { miParte } from '../lib/promo'
 import { cerrarSesion, guardarPagador, ultimoPagador } from '../lib/sesion'
 import { BotonCerrar } from './BotonCerrar'
@@ -107,7 +108,7 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
     const compartido = pagadorEsYo && parteModo !== 'todo'
     if (compartido && !contraparte.trim()) return setError('¿Con quién compartiste la compra?')
     setOcupado(true)
-    const ahora = Date.now()
+    const t = ahora()
     const nombrePagador = pagador.trim() || nombreYo
     const esYo = pagadorEsYo
     const p = esYo && datos.yo ? datos.yo : await personaPorNombre(nombrePagador)
@@ -123,7 +124,7 @@ export function Pagar({ datos, lugar, enCurso, gastos, onCerrar, onPagado }: Pro
           contraparteId: otro,
           parte,
           miParteCent: miParte(g.totalCent, parte),
-          modificadoEn: ahora,
+          modificadoEn: t,
           porPagar: undefined,
           // Se reparte cada producto en las mismas cuotas, sin interés.
           ...(g.moneda === 'ARS' && { cuotas: n > 1 ? (g.cuotas?.cantidad === n ? g.cuotas : { cantidad: n }) : undefined }),

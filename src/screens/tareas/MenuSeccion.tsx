@@ -2,7 +2,8 @@ import { IconoLapiz } from '../../components/IconoLapiz'
 import { accion, avisar } from '../../lib/avisos'
 import { confirmar, pedirTexto } from '../../lib/dialogos'
 import { Miembros, PieMenu } from '../../components/Compartir'
-import { borrarLista, esDueno, renombrarLista, salirDeLista, type Lista, type Subseccion } from '../../lib/listaCompras'
+import { borrarLista, renombrarLista, salirDeLista } from '../../lib/listaCompras'
+import { esDueno, type Lista, type Subseccion } from '../../lib/listas'
 import { guardarSubsecciones, nuevoIdSubseccion } from '../../lib/tareas'
 
 /** Opciones de una sección: subsecciones, miembros y permisos, renombrar, borrar o salir. */

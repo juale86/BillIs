@@ -1,5 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["src/globals.d.ts"],
-  "entry": ["pwa-assets.config.ts"]
+  "ignore": [
+    "src/globals.d.ts"
+  ],
+  "entry": [
+    "pwa-assets.config.ts",
+    "vitest.reglas.config.ts",
+    "reglas/**/*.test.ts"
+  ]
 }

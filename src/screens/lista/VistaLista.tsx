@@ -11,26 +11,28 @@ import type { Moneda } from '../../db/types'
 import {
   agregarItem,
   cambiarGrupo,
-  permisosDe,
   editarItem,
   borrarItem,
   cerrarLista,
+  moverItem,
+  nuevaConPendientes,
+  restaurarItem,
+  useItems,
+  volverAPendiente,
+} from '../../lib/listaCompras'
+import {
+  permisosDe,
   esDueno,
   filtrar,
   hayFiltrosLista,
   marcarReciente,
-  moverItem,
-  nuevaConPendientes,
   ordenDe,
   recientesDe,
-  restaurarItem,
   totales,
-  useItems,
-  volverAPendiente,
   type ItemLista,
   type OrdenLista,
   type Lista as TLista,
-} from '../../lib/listaCompras'
+} from '../../lib/listas'
 import { grupoPorId, sugerirGrupo } from '../../lib/grupos'
 import { fmt } from '../../lib/money'
 import { sugerirDescripciones } from '../../lib/sugerencias'

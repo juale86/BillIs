@@ -4,7 +4,7 @@ import { avisar, avisarError } from '../lib/avisos'
 import { Bandera } from '../components/Bandera'
 import { HojaMetodo } from '../components/HojaMetodo'
 import { IconoPin } from '../components/IconoPin'
-import { fmtFecha, fmtHora } from '../lib/fecha'
+import { ahora, fmtFecha, fmtHora } from '../lib/fecha'
 import { db, getAjuste, normalizar, nuevoBase, setAjuste } from '../db/db'
 import { MONEDAS, NOMBRE_MONEDA, type Categoria, type MetodoPago, type Moneda } from '../db/types'
 import type { Datos } from '../lib/datos'
@@ -63,7 +63,7 @@ export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () =>
   async function renombrar(tabla: Tabla, item: MetodoPago | Categoria) {
     const nombre = await pedirTexto({ titulo: `Renombrar "${item.nombre}"`, valor: item.nombre, boton: 'Renombrar' })
     if (!nombre || nombre === item.nombre) return
-    await db.table(tabla).update(item.id, { nombre, modificadoEn: Date.now() })
+    await db.table(tabla).update(item.id, { nombre, modificadoEn: ahora() })
     avisar(`Renombraste "${item.nombre}" a "${nombre}"`, () =>
       db.table(tabla).update(item.id, { nombre: item.nombre, modificadoEn: Date.now() }),
     )
@@ -71,8 +71,8 @@ export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () =>
 
   /** Sin confirmar: el aviso ofrece Deshacer. Los movimientos que lo usan lo conservan. */
   async function borrar(tabla: Tabla, item: MetodoPago | Categoria) {
-    const ahora = Date.now()
-    await db.table(tabla).update(item.id, { borradoEn: ahora, modificadoEn: ahora })
+    const t = ahora()
+    await db.table(tabla).update(item.id, { borradoEn: t, modificadoEn: t })
     avisar(`Borraste "${item.nombre}"`, () =>
       db.table(tabla).update(item.id, { borradoEn: null, modificadoEn: Date.now() }),
     )
@@ -95,8 +95,8 @@ export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () =>
     await guardarGrupos(grupos.filter((x) => x.id !== g.id))
     // Se repone en su lugar, sobre los grupos que haya en ese momento.
     avisar(`Borraste "${g.nombre}". Sus ítems quedan sin grupo`, async () => {
-      const ahora = await getAjuste<Grupo[] | null>(CLAVE_GRUPOS, null)
-      const resto = (ahora ?? []).filter((x) => x.id !== g.id)
+      const guardados = await getAjuste<Grupo[] | null>(CLAVE_GRUPOS, null)
+      const resto = (guardados ?? []).filter((x) => x.id !== g.id)
       await guardarGrupos([...resto.slice(0, i), g, ...resto.slice(i)])
     })
   }

@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../db/db'
 import type { GastoCargado } from '../db/types'
 import { categoria, dia, mov } from '../test/fabricas'
-import { aplicarCorreccion, cambios, cargaDeItem, historialAlEditar, textoCampo } from './historial'
-import type { ItemLista } from './listaCompras'
+import { aplicarCorreccion, cambios, cargaDe, cargaDeItem, historialAlEditar, movDeCarga, textoCampo } from './historial'
+import type { ItemLista } from './listas'
 
 const carga = (c: Partial<GastoCargado> = {}): GastoCargado => ({
   descripcion: 'Leche',
@@ -123,5 +123,16 @@ describe('aplicarCorreccion (en la base local)', () => {
     await db.movimientos.add(m)
     await aplicarCorreccion(m, item({ gasto: carga({ totalCent: 5 }) }), [])
     expect((await db.movimientos.get(m.id))?.totalCent).toBe(m.totalCent)
+  })
+})
+
+describe('movDeCarga', () => {
+  it('vuelve a los campos del gasto (el total lo calcula el formulario); una categoría que no tenés queda con ~ para ofrecerla igual', () => {
+    const almacen = categoria('Almacén')
+    const g = carga({ categoria: 'almacen', marca: 'La Serenísima', lugar: 'Coto' })
+    const m = movDeCarga(g, [almacen])
+    expect(m.categoriaId).toBe(almacen.id)
+    expect(cargaDe({ ...mov(), ...m, totalCent: g.totalCent, creadoEn: g.cargadoEn }, [almacen])).toEqual({ ...g, categoria: 'Almacén' })
+    expect(movDeCarga(carga({ categoria: 'Kiosco' }), [almacen]).categoriaId).toBe('~Kiosco')
   })
 })

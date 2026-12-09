@@ -40,3 +40,17 @@ export async function vaciarBase() {
   const { db, TABLAS } = await import('../db/db')
   await Promise.all(TABLAS.map((t) => db.table(t).clear()))
 }
+
+/** Para las pantallas (navegador de verdad): base vacía con la primera apertura hecha y sin compra en curso. */
+export async function baseNueva() {
+  const { inicializar } = await import('../db/db')
+  await vaciarBase()
+  localStorage.clear()
+  await inicializar('Juan')
+}
+
+/** Los movimientos guardados, sin los borrados, del más viejo al más nuevo. */
+export async function guardados() {
+  const { db } = await import('../db/db')
+  return (await db.movimientos.toArray()).filter((m) => !m.borradoEn).sort((a, b) => a.fecha - b.fecha)
+}

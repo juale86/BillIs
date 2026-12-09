@@ -24,7 +24,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Las pantallas se prueban en un Chromium de verdad (Vitest Browser Mode).
+      - run: npx playwright install --with-deps chromium
       - run: npm test
+      # Reglas de Firestore contra el emulador (necesita Java).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm run test:reglas
       - run: npm run build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}

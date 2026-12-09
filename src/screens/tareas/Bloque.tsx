@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { permisosDe, type Lista, type Subseccion } from '../../lib/listaCompras'
+import { permisosDe, type Lista, type Subseccion } from '../../lib/listas'
 import { fmtVence, hoyISO, masNuevaPrimero, type Tarea } from '../../lib/tareas'
 
 /** Las tareas pendientes de una sección, por subsección. */

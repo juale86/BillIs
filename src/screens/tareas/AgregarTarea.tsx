@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { CampoFecha } from '../../components/CampoFecha'
 import { avisarError } from '../../lib/avisos'
 import { pedirTexto } from '../../lib/dialogos'
-import { esDueno, permisosDe, type Lista } from '../../lib/listaCompras'
+import { esDueno, permisosDe, type Lista } from '../../lib/listas'
 import { agregarTarea, guardarSubsecciones, nuevoIdSubseccion } from '../../lib/tareas'
 
 /** Campo para agregar: al escribir aparecen sección (en Todo), subsección, responsable y fecha límite. */

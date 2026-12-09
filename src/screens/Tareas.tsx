@@ -4,16 +4,8 @@ import { pedirTexto } from '../lib/dialogos'
 import { BotonCompartir, Invitacion, Login } from '../components/Compartir'
 import type { Datos } from '../lib/datos'
 import { setAjuste } from '../db/db'
-import {
-  crearLista,
-  esDeTareas,
-  esDueno,
-  permisosDe,
-  sincronizacionDisponible,
-  useMisListas,
-  useUsuario,
-  type Lista,
-} from '../lib/listaCompras'
+import { crearLista, sincronizacionDisponible, useMisListas, useUsuario } from '../lib/listaCompras'
+import { esDeTareas, esDueno, permisosDe, type Lista } from '../lib/listas'
 import { tildarTarea, useTareas, type Tarea } from '../lib/tareas'
 import { Bloque, FilaTarea } from './tareas/Bloque'
 import { AgregarTarea } from './tareas/AgregarTarea'

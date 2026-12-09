@@ -18,7 +18,7 @@ import { enPeriodo, filtrarMovs, hayFiltrosMov, PERIODOS, SIN_FILTROS_MOV, type 
 import { sugerirGrupo } from '../lib/grupos'
 import type { OrdenLista } from '../lib/orden'
 import { firebaseConfig } from '../lib/firebase-config'
-import type { ItemLista } from '../lib/listaCompras'
+import type { ItemLista } from '../lib/listas'
 import { aplicarCorreccion } from '../lib/historial'
 import { describirPromo } from '../lib/promo'
 import { SelectorMes } from './SelectorMes'
@@ -75,6 +75,8 @@ export function Movimientos(props: Props) {
   const { datos, mes, setMes, onEditar, onBorrar, onPagar, compraEnCurso, buscando, acciones, panel, filtros, setFiltros, onCorregir } =
     props
   const { movimientos, personas, categorias, metodos, yo } = datos
+  // El mes actual, calculado una vez al abrir (no en cada render).
+  const [hoy] = useState(() => claveMes(Date.now()))
   const nombre = (id?: string) => personas.find((p) => p.id === id)?.nombre ?? ''
   /** El método de un gasto, con el titular si la tarjeta es de otra persona ("Visa (Ana)"). */
   const metodoDe = (m: Movimiento) => {
@@ -86,7 +88,6 @@ export function Movimientos(props: Props) {
   const dias = useMemo(() => {
     // Sin filtros se ve el mes; buscando, todo el período elegido (por defecto, el último año).
     const filtrando = hayFiltrosMov(filtros)
-    const hoy = claveMes(Date.now())
     const delMes = filtrarMovs(movimientos, filtros, yo?.id)
       .filter((m) => (filtrando ? enPeriodo(claveMes(m.fecha), filtros.periodo, mes, hoy) : claveMes(m.fecha) === mes))
       .sort((a, b) => b.fecha - a.fecha)
@@ -100,12 +101,12 @@ export function Movimientos(props: Props) {
       else d.grupos.push([m])
     }
     return res
-  }, [movimientos, mes, filtros, yo?.id])
+  }, [movimientos, mes, filtros, yo?.id, hoy])
 
   // Las flechas del mes saltan entre los meses con movimientos (y el actual, para poder volver).
   const mesesConMovs = useMemo(
-    () => [...new Set([...movimientos.map((m) => claveMes(m.fecha)), claveMes(Date.now())])],
-    [movimientos],
+    () => [...new Set([...movimientos.map((m) => claveMes(m.fecha)), hoy])],
+    [movimientos, hoy],
   )
 
   /** Totales de lo que se ve: tu parte de los gastos e ingresos, por moneda. */

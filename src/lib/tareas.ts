@@ -1,7 +1,8 @@
 import { deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { desdeInput, fmtDiaSemana } from './fecha'
 import { useEffect, useState } from 'react'
-import { coleccionTareas, desdeDoc, refLista, uidActual, useAlVolver, type Lista, type Subseccion } from './listaCompras'
+import { coleccionTareas, desdeDoc, refLista, uidActual, useAlVolver } from './listaCompras'
+import type { Lista, Subseccion } from './listas'
 
 /**
  * Tareas compartidas. Cada sección (ej. "Viaje") es una lista con tipo 'tareas': se comparte, se aprueba

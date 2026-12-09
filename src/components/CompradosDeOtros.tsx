@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { useCompradosDeOtros, type ItemLista } from '../lib/listaCompras'
+import { useCompradosDeOtros } from '../lib/listaCompras'
+import type { ItemLista } from '../lib/listas'
 
 export interface Otros {
   uid: string | null

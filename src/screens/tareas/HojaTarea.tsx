@@ -3,7 +3,7 @@ import { avisar, avisarError } from '../../lib/avisos'
 import { BotonCerrar } from '../../components/BotonCerrar'
 import { CampoFecha } from '../../components/CampoFecha'
 import { fmtFechaHora } from '../../lib/historial'
-import { permisosDe, type Lista } from '../../lib/listaCompras'
+import { permisosDe, type Lista } from '../../lib/listas'
 import { borrarTarea, editarTarea, guardarConclusion, restaurarTarea, type DatosTarea, type Tarea } from '../../lib/tareas'
 
 /** Hoja de una tarea: corregirla, elegir responsable, fecha y nota, o borrarla. */

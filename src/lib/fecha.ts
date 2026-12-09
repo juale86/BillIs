@@ -30,3 +30,10 @@ export function desdeInput(v: string): Date | null {
   const [hh, mm] = (h ?? '00:00').split(':').map(Number)
   return new Date(a, m - 1, d, hh || 0, mm || 0)
 }
+
+/**
+ * El momento actual, para handlers (guardar, borrar, deshacer). El lint (react/purity) avisa de
+ * Date.now() en cualquier función del componente porque no distingue un handler del render;
+ * en el render mismo no usar esto: calcularlo una vez con useState(() => …).
+ */
+export const ahora = () => Date.now()

@@ -1,26 +1,31 @@
-import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CamposPromo, type TipoPromo } from './CamposPromo'
 import { avisar } from '../lib/avisos'
-import { claveMes, nombreMes, sumarMeses } from '../lib/calculos'
-import { cambioCopiable, copiarASiguientes, cuotasSiguientes } from '../lib/facturas'
-import { aInputFecha, desdeInput, fmtFecha } from '../lib/fecha'
+import { claveMes, nombreMes } from '../lib/calculos'
+import { cuotasDeFactura, preguntarSiguientes } from '../lib/facturas'
+import { ahora } from '../lib/fecha'
 import { confirmar, pedirTexto } from '../lib/dialogos'
 import { db, normalizar, nuevoBase, personaPorNombre, uuid } from '../db/db'
-import { NOMBRE_MONEDA, type GastoCargado, type Id, type Moneda, type Movimiento, type Parte, type Promo, type Ubicacion } from '../db/types'
+import type { GastoCargado, Id, Moneda, Movimiento, Parte, Ubicacion } from '../db/types'
 import type { Datos } from '../lib/datos'
-import { cambios, ETIQUETA_CAMPO, historialAlEditar, textoCampo, type CampoCarga } from '../lib/historial'
-import { conMiles, fmt, montoAInput, parseMonto, simbolo } from '../lib/money'
-import { cantidadSugerida, miParte, totalConPromo } from '../lib/promo'
+import { cambios, ETIQUETA_CAMPO, historialAlEditar, movDeCarga, textoCampo, type CampoCarga } from '../lib/historial'
+import { fmt, montoAInput, parseMonto } from '../lib/money'
+import { miParte, totalConPromo } from '../lib/promo'
+import { leerNumero } from '../lib/cantidad'
+import { usePromo } from './usePromo'
 import { guardarSesion, sesionActual, ultimoPagador } from '../lib/sesion'
 import { sugerirCategoria, sugerirDescripciones, sugerirLugares, sugerirMarcas, ultimoPrecio } from '../lib/sugerencias'
-import { linkMapa, lugarCercano, obtenerUbicacion } from '../lib/ubicacion'
+import { lugarCercano, obtenerUbicacion } from '../lib/ubicacion'
 import { BotonCerrar } from './BotonCerrar'
-import { Chips } from './Chips'
 import { MetodoCuotas } from './MetodoCuotas'
 import { CampoEtiquetas } from './CampoEtiquetas'
-import { CampoFecha } from './CampoFecha'
-import { MenuMoneda } from './MenuMoneda'
 import { HistorialMov } from './HistorialMov'
+import { CamposFactura } from './CamposFactura'
+import { CampoLugar } from './CampoLugar'
+import { FechaMov } from './FechaMov'
+import { FilaProducto } from './FilaProducto'
+import { CampoMonto } from './CampoMonto'
+import { BotonesForm } from './BotonesForm'
 
 type TipoForm = 'gasto' | 'ingreso'
 
@@ -64,18 +69,8 @@ interface Props {
 }
 
 
-/** Al tocar el campo se selecciona todo, para escribir encima (como con doble clic). */
-const seleccionarTodo = (e: FocusEvent<HTMLInputElement>) => {
-  const el = e.currentTarget
-  // En el celular el toque mueve el cursor después del foco: se selecciona un instante después.
-  setTimeout(() => el.setSelectionRange(0, el.value.length), 0)
-}
 
 
-const num = (s: string, def: number) => {
-  const n = Number(s.replace(',', '.'))
-  return Number.isFinite(n) && s.trim() !== '' ? n : def
-}
 
 export function FormMovimiento({
   datos,
@@ -99,27 +94,10 @@ export function FormMovimiento({
   const nombreYo = yo?.nombre ?? 'Yo'
   // Compra en curso: se mantiene entre guardados hasta "Pagar" (o 2 h sin actividad).
   const [sesion, setSesion] = useState(sesionActual)
-  // La categoría de una corrección viene por nombre; si no la tenés, se ofrece igual ("~Nombre").
-  const catDeNombre = (n: string | null) =>
-    !n ? undefined : (categorias.find((c) => c.tipo === 'gasto' && normalizar(c.nombre) === normalizar(n))?.id ?? `~${n}`)
   // Valores con que arranca: el movimiento que se edita o lo que tiene cargado el ítem que se corrige.
-  const [ini] = useState<Partial<Movimiento> | undefined>(() => {
-    if (editando || !correccion) return editando
-    const a = correccion.actual
-    return {
-      tipo: 'gasto',
-      descripcion: a.descripcion,
-      marca: a.marca ?? undefined,
-      comentario: a.comentario ?? undefined,
-      precioUnitCent: a.precioUnitCent,
-      cantidad: a.cantidad,
-      promo: a.promo ?? undefined,
-      categoriaId: catDeNombre(a.categoria),
-      lugar: a.lugar ?? undefined,
-      fecha: a.fecha,
-      moneda: a.moneda,
-    }
-  })
+  const [ini] = useState<Partial<Movimiento> | undefined>(() =>
+    editando || !correccion ? editando : movDeCarga(correccion.actual, categorias),
+  )
 
   const [tipo, setTipo] = useState<TipoForm>(ini ? (ini.tipo === 'ingreso' ? 'ingreso' : 'gasto') : tipoInicial)
   const [descripcion, setDescripcion] = useState(ini?.descripcion ?? prefill?.descripcion ?? '')
@@ -142,21 +120,9 @@ export function FormMovimiento({
   const [esFactura, setEsFactura] = useState(false)
   const [cuotasFactura, setCuotasFactura] = useState('1')
   const [nroFactura, setNroFactura] = useState(editando?.nroFactura ?? '')
-  const [promoTipo, setPromoTipo] = useState<TipoPromo>(ini?.promo?.tipo ?? '')
-  const [promoA, setPromoA] = useState(() => {
-    const p = ini?.promo
-    if (p?.tipo === 'nxm') return String(p.lleva)
-    if (p?.tipo === 'nesima') return String(p.n)
-    if (p?.tipo === 'pct') return String(p.pct)
-    if (p?.tipo === 'manual') return montoAInput(p.totalCent)
-    return ''
-  })
-  const [promoB, setPromoB] = useState(() => {
-    const p = ini?.promo
-    if (p?.tipo === 'nxm') return String(p.paga)
-    if (p?.tipo === 'nesima') return String(p.pct)
-    return ''
-  })
+  // La promo: su tipo y los números escritos (pf) y la promo que resulta.
+  const pf = usePromo(ini?.promo)
+  const promo = pf.promo
   const [categoriaId, setCategoriaId] = useState<Id | ''>(
     () =>
       ini?.categoriaId ??
@@ -183,7 +149,6 @@ export function FormMovimiento({
   })
   // Al corregir uno en una moneda que ya no está activa, se sigue ofreciendo.
   const opcionesMoneda = monedas.includes(moneda) ? monedas : [...monedas, moneda]
-  const [eligeMoneda, setEligeMoneda] = useState(false)
   // Etiquetas: las que tiene, o la fija (ej. "Brasil" durante el viaje) en uno nuevo.
   const [etiquetas, setEtiquetas] = useState<string[]>(() => ini?.etiquetas ?? (!ini && datos.etiquetaFija ? [datos.etiquetaFija] : []))
   const campoEtiquetas = <CampoEtiquetas valor={etiquetas} onCambio={setEtiquetas} todas={datos.etiquetas} />
@@ -191,7 +156,7 @@ export function FormMovimiento({
   const [guardando, setGuardando] = useState(false)
 
   // Lo que se escribió: si cambió desde que se abrió (o desde "Guardar y agregar otro"), cerrar pregunta.
-  const escrito = JSON.stringify([descripcion, marca, comentario, precio, cantidad, promoTipo, promoTipo && promoA, promoTipo && promoB])
+  const escrito = JSON.stringify([descripcion, marca, comentario, precio, cantidad, ...pf.escrito])
   const [escritoAlAbrir, setEscritoAlAbrir] = useState(escrito)
 
   const refDesc = useRef<HTMLInputElement>(null)
@@ -209,22 +174,7 @@ export function FormMovimiento({
 
   // ---- Cálculos en vivo ----
   const precioCent = parseMonto(precio)
-  const precioVisible = conMiles(precio)
-  const cant = Math.max(1, Math.round(num(cantidad, 1)))
-  const promo: Promo | undefined = useMemo(() => {
-    switch (promoTipo) {
-      case 'nxm':
-        return { tipo: 'nxm', lleva: num(promoA, 3), paga: num(promoB, 2) }
-      case 'nesima':
-        return { tipo: 'nesima', n: num(promoA, 2), pct: num(promoB, 50) }
-      case 'pct':
-        return { tipo: 'pct', pct: num(promoA, 0) }
-      case 'manual':
-        return { tipo: 'manual', totalCent: parseMonto(promoA) ?? 0 }
-      default:
-        return undefined
-    }
-  }, [promoTipo, promoA, promoB])
+  const cant = Math.max(1, Math.round(leerNumero(cantidad, 1)))
   const contado = esGasto ? totalConPromo(precioCent ?? 0, cant, promo) : (precioCent ?? 0)
   const ahorro = esGasto && promo ? (precioCent ?? 0) * cant - contado : 0
   // Método, cuotas, pagador y tu parte se eligen en Pagar; al editar se conservan como están.
@@ -341,16 +291,10 @@ export function FormMovimiento({
   }
 
   function elegirPromo(t: TipoPromo) {
-    setPromoTipo(t)
-    const defaults: Record<string, [string, string]> = { nxm: ['3', '2'], nesima: ['2', '70'], pct: ['20', ''], manual: ['', ''] }
-    const [a, b] = defaults[t] ?? ['', '']
-    setPromoA(a)
-    setPromoB(b)
-    if (t === 'nxm' || t === 'nesima') {
-      const sug = cantidadSugerida(t === 'nxm' ? { tipo: t, lleva: 3, paga: 2 } : { tipo: t, n: 2, pct: 70 })
-      if (cant < sug) setCantidad(String(sug))
-    }
+    const sug = pf.elegir(t)
+    if (cant < sug) setCantidad(String(sug))
   }
+
 
   async function agregarOpcion(cual: 'metodo' | 'categoria') {
     const nombre = await pedirTexto({ titulo: cual === 'metodo' ? 'Nuevo método de pago' : 'Nueva categoría', boton: 'Agregar' })
@@ -390,11 +334,11 @@ export function FormMovimiento({
     setPrecioTocado(false)
     setCantidad('')
     setVerPromo(false)
-    setPromoTipo('')
+    pf.limpiar()
     setCategoriaId('')
     setCategoriaManual(false)
     // Las etiquetas quedan: el siguiente producto suele ser de lo mismo (el viaje).
-    if (!fechaManual) setFecha(Date.now())
+    if (!fechaManual) setFecha(ahora())
     setError('')
     refDesc.current?.focus()
   }
@@ -409,7 +353,7 @@ export function FormMovimiento({
   // La factura es solo para un gasto nuevo cargado a mano (no desde la lista ni corrigiendo).
   const puedeFactura = esGasto && !editando && !correccion && contexto !== 'lista'
   const factura = puedeFactura && esFactura
-  const nFactura = Math.min(60, Math.max(1, Math.round(num(cuotasFactura, 1))))
+  const nFactura = Math.min(60, Math.max(1, Math.round(leerNumero(cuotasFactura, 1))))
 
   /** otro: después de guardar deja el formulario listo para otro gasto. */
   async function guardar(otro: boolean, pagar = false) {
@@ -417,7 +361,7 @@ export function FormMovimiento({
     if (!descripcion.trim()) return setError(esGasto ? 'Falta el producto' : 'Falta el concepto')
     const sinPrecioOk = correccion?.sinMonto && !precio.trim()
     if (!sinPrecioOk && (precioCent === null || precioCent <= 0)) return setError(esGasto ? 'Falta el precio' : 'Falta el monto')
-    if (promoTipo === 'manual' && !(parseMonto(promoA) ?? 0)) return setError('Escribí el total que pagaste con la promo')
+    if (pf.faltaTotal) return setError('Escribí el total que pagaste con la promo')
 
     // Corrigiendo lo que compró otro: se guarda en la lista (sin esperar a la señal) y su teléfono lo aplica.
     if (correccion) {
@@ -444,9 +388,9 @@ export function FormMovimiento({
       let compraId = esGasto ? editando?.compraId : undefined
       if (enCompra)
         compraId = sesion.lugar && normalizar(sesion.lugar) !== normalizar(lugar) ? uuid() : sesion.compraId
-      const ahora = Date.now()
+      const t = ahora()
       const base = editando
-        ? { id: editando.id, creadoEn: editando.creadoEn, modificadoEn: ahora, borradoEn: null }
+        ? { id: editando.id, creadoEn: editando.creadoEn, modificadoEn: t, borradoEn: null }
         : nuevoBase()
       const mov: Movimiento = {
         ...base,
@@ -479,19 +423,7 @@ export function FormMovimiento({
       }
       // Factura: una por mes, cada una su propia "compra" por pagar, fuera de la compra en curso.
       if (factura) {
-        const serieId = uuid()
-        await db.movimientos.bulkPut(
-          Array.from({ length: nFactura }, (_, i) => ({
-            ...mov,
-            ...nuevoBase(),
-            fecha: sumarMeses(fecha, i),
-            compraId: uuid(),
-            metodoPagoId: undefined,
-            pagadorId: yo?.id ?? pagadorId,
-            porPagar: true,
-            factura: { serieId, cuota: i + 1, de: nFactura },
-          })),
-        )
+        await db.movimientos.bulkPut(cuotasDeFactura(mov, nFactura, yo?.id ?? pagadorId))
         const mesFactura = claveMes(fecha)
         const ver = mes !== undefined && setMes && mesFactura !== mes ? () => setMes(mesFactura) : undefined
         avisar(
@@ -508,23 +440,10 @@ export function FormMovimiento({
       let siguientes: Movimiento[] = []
       if (editando) {
         mov.historial = historialAlEditar(editando, mov, nombreYo, categorias)
-        const quedan = cuotasSiguientes(movimientos, editando)
-        if (quedan.length && cambioCopiable(editando, mov)) {
-          const de = editando.factura!.de
-          const desde = quedan[0].factura!.cuota
-          const hasta = quedan.at(-1)!.factura!.cuota
-          const todas = await confirmar({
-            titulo: '¿Cambiar también las cuotas que siguen?',
-            texto: desde === hasta ? `La cuota ${desde} de ${de}.` : `Las cuotas ${desde} a ${hasta} de ${de}.`,
-            boton: 'Esta y las siguientes',
-            cancelar: 'Solo esta',
-          })
-          if (todas)
-            siguientes = copiarASiguientes(editando, mov, quedan).map((s, i) => ({
-              ...s,
-              historial: historialAlEditar(quedan[i], s, nombreYo, categorias),
-            }))
-        }
+        siguientes = (await preguntarSiguientes(movimientos, editando, mov)).map(([antes, nueva]) => ({
+          ...nueva,
+          historial: historialAlEditar(antes, nueva, nombreYo, categorias),
+        }))
       }
       await db.movimientos.bulkPut([mov, ...siguientes])
       onGuardadoMov?.(mov)
@@ -542,7 +461,7 @@ export function FormMovimiento({
       if (enCompra && compraId) {
         const nueva = { compraId, lugar: lugar.trim(), ubicacion, fecha: fechaManual ? fecha : undefined }
         guardarSesion(nueva)
-        setSesion({ ...nueva, ultimaActividad: Date.now() })
+        setSesion({ ...nueva, ultimaActividad: ahora() })
       }
       avisar(`${tipo === 'gasto' ? 'Gasto' : 'Ingreso'} guardado${enMes}: ${fmt(total, moneda)}`, verMes, verMes && 'Ver')
       if (otro) limpiarParaOtro()
@@ -602,174 +521,72 @@ export function FormMovimiento({
             Ya comprado, sin gasto
           </button>
         )}
-        <div className="fila">
-          <label className="campo crece">
-            <input
-              ref={refDesc}
-              value={descripcion}
-              placeholder={esGasto ? 'Ej. Leche entera' : 'Concepto, ej. Sueldo'}
-              aria-label={esGasto ? 'Producto' : 'Concepto'}
-              autoComplete="off"
-              enterKeyHint="next"
-              onChange={(e) => {
-                const d = e.target.value
-                setDescripcion(d)
-                setVerSugDesc(true)
-                // La categoría se va completando mientras se escribe, hasta que la elijas a mano.
-                if (!categoriaManual) {
-                  const c = d.trim() ? sugerirCategoria(movimientos, tipo, d, lugar, dicc) : undefined
-                  if (c || !d.trim()) setCategoriaId(c ?? '')
-                }
-              }}
-              onKeyDown={(e) => {
-                // "Siguiente" del teclado: salta al precio en vez de intentar guardar.
-                if (e.key !== 'Enter') return
-                e.preventDefault()
-                setVerSugDesc(false)
-                refPrecio.current?.focus()
-                // Si conoce el último precio lo completa y lo deja seleccionado para escribir encima.
-                if (descripcion.trim()) autocompletar(descripcion, marca, lugar, true)
-              }}
-              onFocus={() => setVerSugDesc(true)}
-              onBlur={() => {
-                setVerSugDesc(false)
-                if (descripcion.trim() && !precio) autocompletar(descripcion, marca, lugar, false)
-              }}
-            />
-            {sugDesc.length > 0 && (
-              <ul className="sugerencias">
-                {sugDesc.map((s) => (
-                  <li key={s}>
-                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => elegirDescripcion(s)}>
-                      {s}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </label>
-          {esGasto && (
-            <>
-              {/* Las marcas ya compradas aparecen dentro del campo: un toque elige; si no está, se escribe al lado. */}
-              <label className={'campo crece campo-marca' + (chipsMarca.length ? ' con-chips' : '')}>
-                {chipsMarca.map((m) => (
-                  <button
-                    type="button"
-                    key={m}
-                    className="chip"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      setMarca(m)
-                      autocompletar(descripcion, m, lugar, true)
-                    }}
-                  >
-                    {m}
-                  </button>
-                ))}
-                <input
-                  value={marca}
-                  placeholder={chipsMarca.length ? 'Otra' : 'Marca'}
-                  aria-label="Marca"
-                  autoComplete="off"
-                  onChange={(e) => setMarca(e.target.value)}
-                  onBlur={() => autocompletar(descripcion, marca, lugar, false)}
-                />
-              </label>
-              <label className="campo cant">
-                <input
-                  value={cantidad}
-                  placeholder="Cant"
-                  aria-label="Cantidad"
-                  inputMode="numeric"
-                  onChange={(e) => setCantidad(e.target.value)}
-                  onFocus={seleccionarTodo}
-                />
-              </label>
-            </>
-          )}
-        </div>
+        <FilaProducto
+          refDesc={refDesc}
+          esGasto={esGasto}
+          descripcion={descripcion}
+          onDescripcion={(d) => {
+            setDescripcion(d)
+            setVerSugDesc(true)
+            // La categoría se va completando mientras se escribe, hasta que la elijas a mano.
+            if (!categoriaManual) {
+              const c = d.trim() ? sugerirCategoria(movimientos, tipo, d, lugar, dicc) : undefined
+              if (c || !d.trim()) setCategoriaId(c ?? '')
+            }
+          }}
+          sugerencias={sugDesc}
+          onVerSugerencias={setVerSugDesc}
+          onElegir={elegirDescripcion}
+          onSiguiente={() => {
+            setVerSugDesc(false)
+            refPrecio.current?.focus()
+            // Si conoce el último precio lo completa y lo deja seleccionado para escribir encima.
+            if (descripcion.trim()) autocompletar(descripcion, marca, lugar, true)
+          }}
+          onSalir={() => {
+            setVerSugDesc(false)
+            if (descripcion.trim() && !precio) autocompletar(descripcion, marca, lugar, false)
+          }}
+          marca={marca}
+          onMarca={setMarca}
+          chipsMarca={chipsMarca}
+          onElegirMarca={(m) => {
+            setMarca(m)
+            autocompletar(descripcion, m, lugar, true)
+          }}
+          onSalirMarca={() => autocompletar(descripcion, marca, lugar, false)}
+          cantidad={cantidad}
+          onCantidad={setCantidad}
+        />
         {antes('descripcion', 'marca', 'cantidad')}
 
         <div className="fila fila-base">
-          <label className="campo crece">
-            <div className="monto-fila">
-              <span className={'signo ' + tipo} aria-hidden="true">
-                {simbolo(moneda)}
-              </span>
-              <input
-                ref={refPrecio}
-                className="monto"
-                aria-label={esGasto ? (cant > 1 ? 'Precio unitario' : 'Precio') : 'Monto'}
-                value={precioVisible}
-                // Los montos grandes achican la letra para que se vean enteros (entran ~7 cifras).
-                style={precioVisible.length > 7 ? { fontSize: `calc(var(--t-cifra) * ${7 / precioVisible.length})` } : undefined}
-                inputMode="decimal"
-                placeholder="0"
-                autoComplete="off"
-                onChange={(e) => {
-                  setPrecio(conMiles(e.target.value))
-                  setPrecioTocado(true)
-                }}
-              />
-              {opcionesMoneda.length > 1 && (
-                <MenuMoneda
-                  moneda={moneda}
-                  opciones={opcionesMoneda.map((m) => ({ codigo: m, nombre: NOMBRE_MONEDA[m] }))}
-                  abierto={eligeMoneda}
-                  onAbrir={() => setEligeMoneda(!eligeMoneda)}
-                  onElegir={(m) => {
-                    setMoneda(m as Moneda)
-                    setEligeMoneda(false)
-                  }}
-                />
-              )}
-            </div>
-          </label>
-          <div className="campo fecha">
-            {fechaManual && !editando && !correccion && !factura && (
-              <button
-                type="button"
-                className="enlace mini ahora"
-                onClick={() => {
-                  setFecha(Date.now())
-                  setFechaManual(false)
-                }}
-              >
-                Ahora
-              </button>
-            )}
-            {factura ? (
-              <div className="vence">
-                <span>Vence</span>
-                <CampoFecha
-                  tipo="date"
-                  etiqueta="Vence"
-                  valor={aInputFecha(fecha).slice(0, 10)}
-                  onCambio={(v) => {
-                    const d = desdeInput(v)
-                    if (d) {
-                      d.setHours(12)
-                      setFecha(d.getTime())
-                      setFechaManual(true)
-                    }
-                  }}
-                />
-              </div>
-            ) : (
-              <CampoFecha
-                tipo="datetime-local"
-                etiqueta="Fecha"
-                valor={aInputFecha(fecha)}
-                onCambio={(v) => {
-                  const d = desdeInput(v)
-                  if (d) {
-                    setFecha(d.getTime())
-                    setFechaManual(true)
-                  }
-                }}
-              />
-            )}
-          </div>
+          <CampoMonto
+            refMonto={refPrecio}
+            tipo={tipo}
+            etiqueta={esGasto ? (cant > 1 ? 'Precio unitario' : 'Precio') : 'Monto'}
+            valor={precio}
+            onValor={(v) => {
+              setPrecio(v)
+              setPrecioTocado(true)
+            }}
+            moneda={moneda}
+            monedas={opcionesMoneda}
+            onMoneda={setMoneda}
+          />
+          <FechaMov
+            fecha={fecha}
+            vence={factura}
+            conAhora={fechaManual && !editando && !correccion && !factura}
+            onFecha={(t) => {
+              setFecha(t)
+              setFechaManual(true)
+            }}
+            onAhora={() => {
+              setFecha(ahora())
+              setFechaManual(false)
+            }}
+          />
         </div>
         {antes('precioUnitCent', 'moneda', 'fecha')}
 
@@ -780,7 +597,7 @@ export function FormMovimiento({
         )}
 
         {esGasto && verPromo && (
-          <CamposPromo tipo={promoTipo} a={promoA} b={promoB} onTipo={elegirPromo} onA={setPromoA} onB={setPromoB} />
+          <CamposPromo tipo={pf.tipo} a={pf.a} b={pf.b} onTipo={elegirPromo} onA={pf.setA} onB={pf.setB} />
         )}
 
         {esGasto && (cant > 1 || promo) && precioCent !== null && (
@@ -793,54 +610,20 @@ export function FormMovimiento({
         )}
         {antes('promo', 'totalCent')}
 
-        {puedeFactura && (
-          <div className="factura">
-            <label className="interruptor">
-              <input type="checkbox" checked={esFactura} onChange={(e) => setEsFactura(e.target.checked)} />
-              <span>Factura por pagar</span>
-            </label>
-            {esFactura && (
-              <>
-                <label className="campo cant">
-                  <input
-                    value={cuotasFactura}
-                    inputMode="numeric"
-                    aria-label="Cuotas de la factura"
-                    onChange={(e) => setCuotasFactura(e.target.value)}
-                    onFocus={seleccionarTodo}
-                  />
-                </label>
-                <span>{nFactura === 1 ? 'cuota' : 'cuotas'}</span>
-              </>
-            )}
-          </div>
-        )}
-        {factura && (
-          <p className="nota">
-            {nFactura > 1
-              ? `Se carga una por mes, del ${fmtFecha(fecha)} al ${fmtFecha(sumarMeses(fecha, nFactura - 1))}, cada una de ${fmt(contado, moneda)}. `
-              : ''}
-            Queda por pagar: la pagás desde Movimientos, y antes del vencimiento te avisa la campanita.
-          </p>
-        )}
-        {editando?.factura && (
-          <p className="nota">
-            Factura, cuota {editando.factura.cuota} de {editando.factura.de}, {editando.porPagar ? 'por pagar' : 'pagada'}. La fecha es el
-            vencimiento.
-          </p>
-        )}
-        {(factura || editando?.factura) && (
-          <label className="campo nro-factura">
-            <span>Nº de factura</span>
-            <input
-              value={nroFactura}
-              placeholder="Opcional"
-              aria-label="Número de factura"
-              autoComplete="off"
-              onChange={(e) => setNroFactura(e.target.value)}
-            />
-          </label>
-        )}
+        <CamposFactura
+          puede={puedeFactura}
+          activa={esFactura}
+          onActiva={setEsFactura}
+          cuotas={cuotasFactura}
+          onCuotas={setCuotasFactura}
+          n={nFactura}
+          fecha={fecha}
+          montoCent={contado}
+          moneda={moneda}
+          editando={editando}
+          nro={nroFactura}
+          onNro={setNroFactura}
+        />
 
         <div className="fila">
           <label className="campo crece">
@@ -880,76 +663,18 @@ export function FormMovimiento({
         {/* En un ingreso, el renglón de la categoría ya lleva el medio de cobro: las etiquetas van abajo. */}
         {!correccion && !esGasto && campoEtiquetas}
 
-        <div className="campo">
-          <div className="fila">
-            <label className="campo crece">
-              <div className="con-boton">
-                <input
-                  value={lugar}
-                  placeholder={esGasto ? 'Dónde, ej. kiosco o Edenor' : 'Origen, ej. Empresa'}
-                  aria-label={esGasto ? 'Lugar de compra' : 'Origen'}
-                  autoComplete="off"
-                  onChange={(e) => setLugar(e.target.value)}
-                  onBlur={() => autocompletar(descripcion, marca, lugar, false)}
-                />
-                {lugar && (
-                  <button
-                    type="button"
-                    className="icono"
-                    aria-label="Vaciar lugar"
-                    onClick={() => {
-                      setLugar('')
-                      setUbicacion(undefined)
-                    }}
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-            </label>
-            {esGasto && !correccion && (
-              <div className="campo ubicacion">
-                {ubicacion ? (
-                  <div className="con-boton">
-                    <a
-                      className="ubicado"
-                      href={linkMapa(ubicacion)}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="Ver en el mapa"
-                    >
-                      ±{ubicacion.precision} m
-                    </a>
-                    <button
-                      type="button"
-                      className="icono"
-                      aria-label="Quitar ubicación"
-                      onClick={() => setUbicacion(undefined)}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ) : (
-                  <button type="button" className="ubicar" disabled={ubicando} onClick={ubicar}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="none" stroke="currentColor" strokeWidth="2.5" />
-                      <circle cx="12" cy="9" r="2.5" fill="currentColor" />
-                    </svg>
-                    {ubicando ? 'Buscando…' : 'Ubicar'}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <Chips
-            opciones={sugLugares}
-            activo={lugar}
-            onElegir={(l) => {
-              setLugar(l)
-              autocompletar(descripcion, marca, l, false)
-            }}
-          />
-        </div>
+        <CampoLugar
+          lugar={lugar}
+          esGasto={esGasto}
+          conUbicacion={esGasto && !correccion}
+          ubicacion={ubicacion}
+          ubicando={ubicando}
+          sugerencias={sugLugares}
+          onLugar={setLugar}
+          onListo={(l) => autocompletar(descripcion, marca, l, false)}
+          onUbicar={ubicar}
+          onUbicacion={setUbicacion}
+        />
         {antes('lugar')}
         {esGasto && !correccion && !factura && (
           <p className="nota">
@@ -986,34 +711,12 @@ export function FormMovimiento({
         {prefill?.agregadoPor && <p className="nota agregado-por">Lo agregó a la lista {prefill.agregadoPor}</p>}
       </div>
 
-      <footer className="acciones">
-        {correccion ? (
-          <button type="submit" className="primario" disabled={guardando}>
-            Guardar corrección
-          </button>
-        ) : editando ? (
-          <button type="button" className="primario" disabled={guardando} onClick={() => guardar(false)}>
-            Guardar cambios
-          </button>
-        ) : factura ? (
-          <button type="button" className="primario" disabled={guardando} onClick={() => guardar(false)}>
-            Guardar factura
-          </button>
-        ) : contexto === 'lista' ? (
-          <button type="submit" className="primario" disabled={guardando}>
-            Guardar
-          </button>
-        ) : (
-          <>
-            <button type="submit" className="secundario" disabled={guardando}>
-              Guardar y agregar otro
-            </button>
-            <button type="button" className="primario" disabled={guardando} onClick={() => guardar(false, empiezaCompra && !!onPagar)}>
-              {empiezaCompra && onPagar ? 'Guardar y pagar' : 'Guardar'}
-            </button>
-          </>
-        )}
-      </footer>
+      <BotonesForm
+        modo={correccion ? 'correccion' : editando ? 'editando' : factura ? 'factura' : contexto === 'lista' ? 'lista' : 'nuevo'}
+        guardando={guardando}
+        pagarAlGuardar={empiezaCompra && !!onPagar}
+        onGuardar={(pagar) => guardar(false, pagar)}
+      />
     </form>
   )
 }

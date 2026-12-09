@@ -6,19 +6,14 @@ import {
   cambiarPermiso,
   cancelarPedido,
   cerrarSesionGoogle,
-  esDueno,
-  etiquetasPermiso,
   iniciarSesion,
   linkLista,
   pedirUnirse,
-  permisosDe,
   rechazar,
   sacarMiembro,
   useListaDoc,
-  type Lista,
-  type Permisos,
-  type TipoLista,
 } from '../lib/listaCompras'
+import { esDueno, etiquetasPermiso, permisosDe, type Lista, type Permisos, type TipoLista } from '../lib/listas'
 
 /**
  * Lo que comparten las listas de compras y las de tareas: iniciar sesión, invitar por link,
