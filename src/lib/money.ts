@@ -1,19 +1,20 @@
 import type { Moneda } from '../db/types'
+import { simbolo } from './monedas'
 
 const formatos = new Map<Moneda, Intl.NumberFormat>()
-
-/** El signo que va delante del monto: $, US$, R$. */
-export const simbolo = (m: Moneda) => ({ ARS: '$', USD: 'US$', BRL: 'R$' })[m]
 
 export function fmt(cent: number, moneda: Moneda = 'ARS'): string {
   let f = formatos.get(moneda)
   if (!f) {
-    // El real con símbolo corto (R$); en algunos teléfonos sale "BRL" si no.
+    // Con el signo corto (R$, €) salvo que sea un "$" que se confunda con el peso: ahí va el código (CLP).
+    // Siempre dos decimales, aunque la moneda no use centavos (el yen), porque los montos van en centavos.
+    const corto = moneda !== 'ARS' && moneda !== 'USD' && simbolo(moneda) !== moneda
     f = new Intl.NumberFormat('es-AR', {
       style: 'currency',
       currency: moneda,
       minimumFractionDigits: 2,
-      ...(moneda === 'BRL' && { currencyDisplay: 'narrowSymbol' as const }),
+      maximumFractionDigits: 2,
+      ...(corto && { currencyDisplay: 'narrowSymbol' as const }),
     })
     formatos.set(moneda, f)
   }

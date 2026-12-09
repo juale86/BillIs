@@ -182,6 +182,12 @@ describe('permisos', () => {
     await assertSucceeds(updateDoc(item('beto'), comprar('beto', 'Beto')))
   })
 
+  test('se compra en cualquier moneda con código de tres letras (EUR), no con cualquier texto', async () => {
+    await preparar({}, { i1: {} })
+    await assertFails(updateDoc(item('ana'), { ...comprar('ana', 'Ana'), moneda: 'euros' }))
+    await assertSucceeds(updateDoc(item('ana'), { ...comprar('ana', 'Ana'), moneda: 'EUR' }))
+  })
+
   test('con "editar" un miembro corrige cualquier ítem', async () => {
     await preparar({ permisos: { beto: { editar: true } } }, { i1: {} })
     await assertSucceeds(updateDoc(item('beto'), { nombre: 'Leche entera', modificadoEn: 2 }))

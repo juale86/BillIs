@@ -141,13 +141,15 @@ describe('pendientes', () => {
     await expect.element(pantalla.getByText(/^\$\s2\.500,00$/).last()).toBeVisible()
   })
 
-  test('agregar propone el grupo por el nombre y lo deja arriba, en "Recién agregados"', async () => {
+  test('agregar propone el grupo por el nombre y lo deja arriba de todo, sin título', async () => {
     const { pantalla } = await abrir([item('Pilas')])
     await pantalla.getByRole('textbox', { name: 'Agregar a la lista' }).fill('Leche')
     await expect.element(pantalla.getByRole('combobox', { name: 'Grupo' })).toHaveValue('frescos')
     await pantalla.getByRole('button', { name: 'Agregar', exact: true }).click()
 
-    await expect.element(pantalla.getByText('Recién agregados')).toBeVisible()
+    const primero = () => pantalla.getByRole('listitem').filter({ hasText: /Leche|Pilas/ }).first().element().textContent
+    await expect.poll(primero).toMatch(/^Leche/)
+    expect(pantalla.getByText('Recién agregados').query()).toBeNull()
     expect(enTienda('Leche')).toMatchObject({ grupo: 'frescos', agregadoPor: 'Juan' })
     await expect.element(pantalla.getByRole('textbox', { name: 'Agregar a la lista' })).toHaveValue('')
   })

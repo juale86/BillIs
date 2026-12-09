@@ -190,13 +190,9 @@ export function VistaLista(props: Props & { uid: string; lista: TLista; yo: stri
       )}
 
       {orden === 'manual' && enManual.length > 0 && <ul className="lista">{enManual.map((it, i) => filaPendiente(it, i))}</ul>}
-      {orden !== 'manual' && seccion('Recién agregados', recientes)}
-      {orden === 'alfabetico' && resto.length > 0 && (
-        <>
-          {recientes.length > 0 && <div className="lista-sub grupo-tit"><span>Pendientes</span></div>}
-          <ul className="lista">{resto.map((it) => filaPendiente(it))}</ul>
-        </>
-      )}
+      {/* Lo recién agregado va arriba de todo, sin título. */}
+      {orden !== 'manual' && recientes.length > 0 && <ul className="lista">{recientes.map((it) => filaPendiente(it))}</ul>}
+      {orden === 'alfabetico' && resto.length > 0 && <ul className="lista">{resto.map((it) => filaPendiente(it))}</ul>}
       {orden === 'grupos' && (
         <>
           {datos.grupos.map((g) => seccion(g.nombre, resto.filter((it) => it.grupo === g.id)))}

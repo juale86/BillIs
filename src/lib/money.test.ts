@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { plano } from '../test/fabricas'
+import { nombreMonedas, simbolo } from './monedas'
 import { conMiles, fmt, montoAInput, parseMonto } from './money'
 
 describe('fmt', () => {
@@ -10,6 +11,14 @@ describe('fmt', () => {
   it('usa US$ y R$ para dólares y reales', () => {
     expect(plano(fmt(50000, 'USD'))).toBe('US$ 500,00')
     expect(plano(fmt(1990, 'BRL'))).toBe('R$ 19,90')
+  })
+
+  it('una moneda agregada usa su signo (€), o el código si el signo es un "$" que se confunde con el peso', () => {
+    expect(plano(fmt(123450, 'EUR'))).toBe('€ 1.234,50')
+    expect(plano(fmt(150000, 'CLP'))).toBe('CLP 1.500,00')
+    // El yen no tiene centavos, pero los montos se guardan en centavos: igual van dos decimales.
+    expect(plano(fmt(100050, 'JPY'))).toBe('¥ 1.000,50')
+    expect([simbolo('PEN'), nombreMonedas('PEN')]).toEqual(['PEN', 'Soles peruanos'])
   })
 })
 

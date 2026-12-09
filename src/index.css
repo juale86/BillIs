@@ -6,6 +6,8 @@
  */
 :root {
   --alto-tabs: 46px;
+  /* El Total fijo de la lista: mide esto, así lo último de la lista termina justo encima. */
+  --alto-total: 52px;
   --papel: #f5f6f4;
   --hoja: #ffffff;
   --tinta: #1a2030;
@@ -483,9 +485,12 @@ main {
   /* Lo último de la pantalla queda por encima de los botones flotantes (+ y Pagar, 56 px a 64 px del borde). */
   padding-bottom: calc(64px + 56px + 16px + env(safe-area-inset-bottom));
 }
-/* En Listas los flotantes van más arriba, sobre el Total fijo. */
-.app:has(.flotantes.sobre-total) main {
-  padding-bottom: calc(var(--alto-tabs) + 64px + 56px + 16px + env(safe-area-inset-bottom));
+/* En Listas lo último termina pegado al Total fijo; con "Pagar" flotando encima del Total, se deja su lugar. */
+.app:has(.total-fijo) main {
+  padding-bottom: calc(var(--alto-tabs) + var(--alto-total) + env(safe-area-inset-bottom));
+}
+.app:has(.total-fijo):has(.flotantes .pagar) main {
+  padding-bottom: calc(var(--alto-tabs) + 64px + 48px + 8px + env(safe-area-inset-bottom));
 }
 .pantalla {
   padding: 0 16px;
@@ -753,6 +758,24 @@ button.barra-fila {
 }
 .item-ajuste > span {
   flex: 1;
+}
+/* Ajustes: subir o bajar un grupo; la flecha que no se puede usar queda apagada. */
+.item-ajuste > .orden-flechas {
+  flex: none;
+  display: flex;
+}
+.orden-flechas .icono {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: var(--t-m);
+  font-weight: 700;
+  color: var(--birome);
+}
+.item-ajuste .peligro {
+  align-self: center;
+}
+.orden-flechas .icono:disabled {
+  opacity: 0.25;
 }
 .interruptor {
   display: flex;
@@ -1866,7 +1889,11 @@ button.compra-cab {
   bottom: calc(var(--alto-tabs) + env(safe-area-inset-bottom));
   max-width: 560px;
   margin: 0 auto;
-  padding: 8px 16px;
+  height: var(--alto-total);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
   background: var(--papel);
   z-index: 3;
 }
@@ -2407,6 +2434,15 @@ button.hechas-tit {
   display: block;
   border-radius: 2px;
 }
+/* Monedas agregadas (sin bandera dibujada): el código en un cartelito. */
+.bandera-fondo {
+  fill: var(--birome-suave);
+}
+.bandera-codigo {
+  fill: var(--birome);
+  font: 700 7.5px var(--f-texto);
+  letter-spacing: -0.2px;
+}
 .conv-monedas {
   position: absolute;
   z-index: 2;
@@ -2476,6 +2512,46 @@ button.hechas-tit {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.cotizacion-linea .icono {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  color: var(--birome);
+}
+.cotizacion-linea .icono:disabled {
+  opacity: 0.4;
+}
+.cotizacion-pie {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Agregar moneda: buscador y la lista de todas las que conoce el teléfono. */
+.hoja-monedas .lista {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.hoja-monedas .item-ajuste {
+  gap: 10px;
+  justify-content: flex-start;
+}
+.hoja-monedas .item-ajuste button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.hoja-monedas small {
+  margin-left: auto;
+  color: var(--lapiz);
 }
 .cotizacion small {
   display: block;
@@ -2573,6 +2649,9 @@ button.hechas-tit {
 }
 .monedas-chips {
   margin-top: 6px;
+  /* Con monedas agregadas no entran en un renglón: bajan al siguiente. */
+  flex-wrap: wrap;
+  overflow: visible;
 }
 .monedas-chips .chip {
   display: inline-flex;

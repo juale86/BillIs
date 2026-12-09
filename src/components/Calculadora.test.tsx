@@ -4,7 +4,7 @@ import { Calculadora } from './Calculadora'
 
 // 1 peso = 0,001 dólares y 1 real = 0,2: 500 pesos son 2,5 reales.
 const cotizaciones = { ARS: 0.001, BRL: 0.2, USD: 1 }
-const abrir = () => render(<Calculadora cotizaciones={cotizaciones} onCerrar={() => {}} />)
+const abrir = () => render(<Calculadora cotizaciones={cotizaciones} monedas={['ARS', 'USD', 'BRL']} onCerrar={() => {}} />)
 
 // Lo último queda recordado entre aperturas (variable del módulo): el orden de los tests importa.
 test('las teclas arman la cuenta y el resultado se ve mientras se escribe; cerrar recuerda la última cuenta', async () => {

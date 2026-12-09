@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react'
-import { NOMBRE_MONEDA, type Moneda } from '../db/types'
-import { conMiles, simbolo } from '../lib/money'
+import type { Moneda } from '../db/types'
+import { nombreMonedas, simbolo } from '../lib/monedas'
+import { conMiles } from '../lib/money'
 import { MenuMoneda } from './MenuMoneda'
 
 /** El monto grande del formulario, con el signo de la moneda y, si hay más de una, el menú para elegirla. */
@@ -40,11 +41,11 @@ export function CampoMonto(props: {
         {monedas.length > 1 && (
           <MenuMoneda
             moneda={moneda}
-            opciones={monedas.map((m) => ({ codigo: m, nombre: NOMBRE_MONEDA[m] }))}
+            opciones={monedas.map((m) => ({ codigo: m, nombre: nombreMonedas(m) }))}
             abierto={eligiendo}
             onAbrir={() => setEligiendo(!eligiendo)}
             onElegir={(m) => {
-              onMoneda(m as Moneda)
+              onMoneda(m)
               setEligiendo(false)
             }}
           />

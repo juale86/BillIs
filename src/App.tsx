@@ -21,6 +21,7 @@ import { sesionAbierta } from './lib/sesion'
 import { Ajustes } from './screens/Ajustes'
 import { Movimientos } from './screens/Movimientos'
 import { Resumen } from './screens/Resumen'
+import { todasMonedas } from './lib/monedas'
 
 // Firebase pesa: las listas y las tareas se cargan recién cuando se abren.
 const Lista = lazy(() => import('./screens/Lista'))
@@ -233,7 +234,7 @@ export default function App() {
         </>
       )}
 
-      {calculadora && <Calculadora cotizaciones={datos.cotizaciones} onCerrar={() => setCalculadora(false)} />}
+      {calculadora && <Calculadora cotizaciones={datos.cotizaciones} monedas={todasMonedas(datos.monedasExtra)} onCerrar={() => setCalculadora(false)} />}
 
       {cambio && (
         <HojaCambio

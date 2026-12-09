@@ -5,7 +5,7 @@ import { db, nuevoBase, setAjuste, uuid } from '../db/db'
 import type { GastoCargado, Movimiento } from '../db/types'
 import { claveMes } from '../lib/calculos'
 import { CLAVE_FIJA } from '../lib/etiquetas'
-import { baseNueva, guardados, mov } from '../test/fabricas'
+import { baseNueva, guardados, mov, plano } from '../test/fabricas'
 import { ConDatos } from '../test/ConDatos'
 import { FormMovimiento } from './FormMovimiento'
 
@@ -66,6 +66,22 @@ describe('cargar un gasto', () => {
     const [g] = await guardados()
     expect(g).toMatchObject({ descripcion: 'Leche', totalCent: 120000, moneda: 'ARS' })
     expect(onPagar).toHaveBeenCalledWith(g.compraId)
+  })
+
+  test('un producto ya comprado muestra sus precios anteriores, con el más barato y cuánto subió', async () => {
+    await db.movimientos.bulkAdd([
+      mov({ descripcion: 'Yerba', precioUnitCent: 200000, fecha: new Date(2026, 9, 1).getTime(), lugar: 'Coto' }),
+      mov({ descripcion: 'Yerba', precioUnitCent: 250000, fecha: new Date(2026, 10, 1).getTime(), lugar: 'Día' }),
+    ])
+    const { pantalla } = await abrir()
+    await pantalla.getByLabelText('Producto').fill('yerba')
+    await pantalla.getByRole('button', { name: 'Precios anteriores (2)' }).click()
+    const hoja = pantalla.getByRole('dialog', { name: 'Precios anteriores' })
+    const resumen = hoja.getByText(/^Más barato/)
+    await expect.element(resumen).toBeVisible()
+    expect(plano(resumen.element().textContent!)).toBe('Más barato $ 2.000,00 (01/10/26 · Coto) · Subió 25% desde la primera vez')
+    // De la más nueva a la más vieja: fecha · lugar y el precio.
+    expect(hoja.getByRole('listitem').elements().map((li) => plano(li.textContent!))).toEqual(['01/11/26 · Día$ 2.500,00', '01/10/26 · Coto$ 2.000,00'])
   })
 
   test('la etiqueta fija viene puesta en un gasto nuevo', async () => {

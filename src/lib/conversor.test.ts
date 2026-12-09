@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { convertir, cotizacionesDesde, redondear } from './conversor'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { convertir, cotizacionesDesde, redondear, traerCotizacion } from './conversor'
 
 describe('conversor de moneda', () => {
   it('convierte pasando por el dólar', () => {
@@ -19,5 +19,26 @@ describe('conversor de moneda', () => {
   it('redondea a dos decimales, o a cuatro cifras si es menor que uno', () => {
     expect(redondear(1.81234)).toBe(1.81)
     expect(redondear(0.000689655)).toBe(0.0006897)
+  })
+})
+
+describe('cotización de internet', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('si la primera fuente falla usa la otra, y da los dólares que vale una unidad', async () => {
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('sin red'))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ usd: { eur: 0.8, ars: 1450 } })))
+    vi.stubGlobal('fetch', fetch)
+    expect(await traerCotizacion('EUR')).toBeCloseTo(1.25)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('sin internet o una moneda que no conoce, null', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sin red')))
+    expect(await traerCotizacion('EUR')).toBeNull()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ usd: { eur: 0.8 } }))))
+    expect(await traerCotizacion('XYZ')).toBeNull()
   })
 })

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { db, normalizar, nuevoBase } from '../db/db'
-import { NOMBRE_MONEDA, type Moneda, type Movimiento } from '../db/types'
+import type { Moneda, Movimiento } from '../db/types'
 import { avisar } from '../lib/avisos'
 import { convertir } from '../lib/conversor'
 import type { Datos } from '../lib/datos'
 import { aInputFecha, ahora, desdeInput } from '../lib/fecha'
 import { CampoFecha } from './CampoFecha'
-import { conMiles, fmt, montoAInput, parseMonto, simbolo } from '../lib/money'
+import { nombreMonedas, simbolo } from '../lib/monedas'
+import { conMiles, fmt, montoAInput, parseMonto } from '../lib/money'
 import { BotonCerrar } from './BotonCerrar'
 
 interface Props {
@@ -32,7 +33,7 @@ export function HojaCambio({ datos, editando, onBorrar, onCerrar }: Props) {
   const [vendi, setVendi] = useState(editando ? editando.moneda !== 'ARS' : true)
   const sale: Moneda = vendi ? ext : 'ARS'
   const entra: Moneda = vendi ? 'ARS' : ext
-  const nombreExt = NOMBRE_MONEDA[ext].toLowerCase()
+  const nombreExt = nombreMonedas(ext).toLowerCase()
   const [montoSale, setMontoSale] = useState(editando ? conMiles(montoAInput(editando.totalCent)) : '')
   const [montoEntra, setMontoEntra] = useState(editando?.cambio ? conMiles(montoAInput(editando.cambio.totalCent)) : '')
   // Mientras no se escribe lo recibido, se propone con la cotización de Ajustes.
@@ -90,7 +91,7 @@ export function HojaCambio({ datos, editando, onBorrar, onCerrar }: Props) {
             <div className="segmentos" role="group" aria-label="Qué moneda">
               {opcionesExt.map((m) => (
                 <button type="button" key={m} aria-pressed={ext === m} onClick={() => setExt(m)}>
-                  {NOMBRE_MONEDA[m]}
+                  {nombreMonedas(m)}
                 </button>
               ))}
             </div>

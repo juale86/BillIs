@@ -9,10 +9,8 @@ export interface Base {
   borradoEn?: number | null
 }
 
-export type Moneda = 'ARS' | 'USD' | 'BRL'
-export const MONEDAS: Moneda[] = ['ARS', 'USD', 'BRL']
-/** Las otras monedas que se pueden activar en Ajustes (el peso está siempre). */
-export const NOMBRE_MONEDA: Record<Moneda, string> = { ARS: 'Pesos', USD: 'Dólares', BRL: 'Reales' }
+/** Código ISO 4217: 'ARS', 'USD', 'BRL' o cualquiera agregada en Ajustes ('EUR', 'PEN'…). Ver lib/monedas.ts. */
+export type Moneda = string
 
 /** Promociones. Para agregar una nueva: sumar una variante acá y su cálculo en lib/promo.ts. */
 export type Promo =

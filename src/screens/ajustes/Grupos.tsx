@@ -29,6 +29,13 @@ export function Grupos({ grupos }: { grupos: Grupo[] }) {
     })
   }
 
+  /** Cambia un grupo con el de al lado (d = -1 sube, 1 baja). */
+  function mover(i: number, d: -1 | 1) {
+    const gs = [...grupos]
+    ;[gs[i], gs[i + d]] = [gs[i + d], gs[i]]
+    void guardarGrupos(gs)
+  }
+
   async function agregarGrupo() {
     const nombre = await pedirTexto({ titulo: 'Nuevo grupo', texto: 'Por ejemplo Verdulería o Limpieza.', boton: 'Agregar' })
     if (!nombre) return
@@ -38,10 +45,18 @@ export function Grupos({ grupos }: { grupos: Grupo[] }) {
   return (
     <div className="tarjeta">
       <h3>Grupos de la lista de compras</h3>
-      <p className="nota">El orden "Por grupos" de la lista sigue este recorrido del súper.</p>
+      <p className="nota">El orden "Por grupos" de la lista sigue este recorrido del súper. Cambialo con las flechas.</p>
       <ul className="lista">
-        {grupos.map((g) => (
-          <FilaEditable key={g.id} nombre={g.nombre} onRenombrar={() => renombrarGrupo(g)} onBorrar={() => borrarGrupo(g)} />
+        {grupos.map((g, i) => (
+          <FilaEditable
+            key={g.id}
+            nombre={g.nombre}
+            onRenombrar={() => renombrarGrupo(g)}
+            onBorrar={() => borrarGrupo(g)}
+            conOrden
+            onSubir={i > 0 ? () => mover(i, -1) : undefined}
+            onBajar={i < grupos.length - 1 ? () => mover(i, 1) : undefined}
+          />
         ))}
       </ul>
       <button className="enlace" onClick={agregarGrupo}>

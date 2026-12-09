@@ -4,7 +4,8 @@ import { textoCantidad } from '../../lib/cantidad'
 import type { Datos } from '../../lib/datos'
 import { confirmar } from '../../lib/dialogos'
 import type { ItemLista } from '../../lib/listas'
-import { fmt, simbolo } from '../../lib/money'
+import { simbolo } from '../../lib/monedas'
+import { fmt } from '../../lib/money'
 import { describirPromo } from '../../lib/promo'
 
 /** El renglón chico de un movimiento: promo, cuotas, quién pagó, cotización, corrección, comentario. */

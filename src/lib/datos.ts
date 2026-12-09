@@ -3,6 +3,7 @@ import { db, getAjuste, vivo } from '../db/db'
 import { CLAVE_COTIZACIONES, cotizacionesDesde, type Cotizaciones } from './conversor'
 import { CLAVE_GRUPOS, gruposDesde, type Grupo } from './grupos'
 import { CLAVE_ETIQUETAS, CLAVE_FIJA, todasEtiquetas } from './etiquetas'
+import { CLAVE_EXTRA } from './monedas'
 import { porTipo } from './metodos'
 import type { Categoria, MetodoPago, Moneda, Movimiento, Persona } from '../db/types'
 
@@ -15,6 +16,8 @@ export interface Datos {
   multimoneda: boolean
   /** Las monedas para cargar: pesos y, con "Usar otras monedas", las elegidas en Ajustes. */
   monedas: Moneda[]
+  /** Las agregadas en Ajustes además de peso, dólar y real (ej. euro para un viaje), activas o no. */
+  monedasExtra: Moneda[]
   /** Todas las etiquetas (creadas en Ajustes o usadas), en orden alfabético. */
   etiquetas: string[]
   /** La que se pone sola en cada gasto nuevo (ej. durante un viaje). */
@@ -40,7 +43,7 @@ export interface Datos {
 /** Todos los datos vivos (no borrados), reactivos. Para uso personal el volumen es chico. */
 export function useDatos(): Datos | undefined {
   return useLiveQuery(async () => {
-    const [movimientos, personas, metodos, categorias, multimoneda, listaId, gruposAprendidos, miembrosLista, grupos, tareasSeccion, ordenSecciones, cotizaciones, presupuestos, otrasMonedas, etiquetasGuardadas, etiquetaFija] = await Promise.all([
+    const [movimientos, personas, metodos, categorias, multimoneda, listaId, gruposAprendidos, miembrosLista, grupos, tareasSeccion, ordenSecciones, cotizaciones, presupuestos, otrasMonedas, monedasExtra, etiquetasGuardadas, etiquetaFija] = await Promise.all([
       db.movimientos.toArray(),
       db.personas.toArray(),
       db.metodosPago.toArray(),
@@ -55,6 +58,7 @@ export function useDatos(): Datos | undefined {
       getAjuste<Cotizaciones | null>(CLAVE_COTIZACIONES, null),
       getAjuste<Record<string, number>>('presupuestos', {}),
       getAjuste<Moneda[]>('monedas', ['USD']),
+      getAjuste<Moneda[]>(CLAVE_EXTRA, []),
       getAjuste<string[]>(CLAVE_ETIQUETAS, []),
       getAjuste<string | null>(CLAVE_FIJA, null),
     ])
@@ -67,6 +71,7 @@ export function useDatos(): Datos | undefined {
       categorias: categorias.filter(vivo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
       yo: ps.find((p) => p.esYo),
       multimoneda,
+      monedasExtra,
       monedas: ['ARS', ...(multimoneda ? otrasMonedas.filter((m) => m !== 'ARS') : [])],
       etiquetas: todasEtiquetas(vivos, etiquetasGuardadas),
       etiquetaFija,

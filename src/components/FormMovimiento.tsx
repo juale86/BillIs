@@ -16,6 +16,7 @@ import { CampoLugar } from './CampoLugar'
 import { FechaMov } from './FechaMov'
 import { FilaProducto } from './FilaProducto'
 import { CampoMonto } from './CampoMonto'
+import { PreciosAnteriores } from './PreciosAnteriores'
 import { BotonesForm } from './BotonesForm'
 import { useFormMovimiento } from './useFormMovimiento'
 import { guardarForm } from './guardarForm'
@@ -219,6 +220,7 @@ export function FormMovimiento(props: PropsForm) {
           />
         </div>
         {antes('precioUnitCent', 'moneda', 'fecha')}
+        {esGasto && !correccion && <PreciosAnteriores movimientos={movimientos} descripcion={descripcion} sinId={editando?.id} />}
 
         {esGasto && !verPromo && (
           <button type="button" className="enlace" onClick={() => setVerPromo(true)}>

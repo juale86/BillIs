@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useUltimo } from './useUltimo'
 import { evaluar, mostrar, teclear } from '../lib/calculadora'
 import { MenuMoneda } from './MenuMoneda'
-import { convertir, MONEDAS_CONVERSOR, redondear, type Cotizaciones } from '../lib/conversor'
+import { convertir, redondear, type Cotizaciones } from '../lib/conversor'
+import { nombreMoneda } from '../lib/monedas'
+import type { Moneda } from '../db/types'
 
 const TECLAS = ['(', ')', 'C', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '%', '0', '.', '+', '=']
 
@@ -51,7 +53,9 @@ function aplicar(c: Cuenta, t: string): Cuenta | 'error' {
 }
 
 /** Calculadora simple, sin historial, con un conversor de moneda (cotizaciones de Ajustes). */
-export function Calculadora({ cotizaciones, onCerrar }: { cotizaciones: Cotizaciones; onCerrar: () => void }) {
+export function Calculadora(props: { cotizaciones: Cotizaciones; monedas: Moneda[]; onCerrar: () => void }) {
+  const { cotizaciones, monedas, onCerrar } = props
+  const opciones = monedas.map((codigo) => ({ codigo, nombre: nombreMoneda(codigo) }))
   const [cuenta, setCuenta] = useState(recordado.cuenta)
   const [modo, setModo] = useState(recordado.modo)
   const [conv, setConv] = useState(recordado.conv)
@@ -97,7 +101,7 @@ export function Calculadora({ cotizaciones, onCerrar }: { cotizaciones: Cotizaci
   const convertido = valor === null ? null : convertir(valor, monedaActiva, monedaOtra, cotizaciones)
   const textoOtro = convertido === null ? '' : mostrar(redondear(convertido)).replace('-', '−')
   const texto = (c: Campo) => (c === conv.campo ? conv.cuenta.expr : textoOtro)
-  const falta = MONEDAS_CONVERSOR.filter((m) => (m.codigo === conv.de || m.codigo === conv.a) && !cotizaciones[m.codigo])
+  const falta = [...new Set([conv.de, conv.a])].filter((m) => !cotizaciones[m])
 
   /** Tocar el otro campo: pasa a escribirse ahí, empezando por lo que mostraba. */
   function activar(c: Campo) {
@@ -109,7 +113,7 @@ export function Calculadora({ cotizaciones, onCerrar }: { cotizaciones: Cotizaci
   /** Monto y, adentro del mismo recuadro, la bandera que abre las otras monedas. */
   const grupo = (c: Campo) => {
     const moneda = c === 'de' ? conv.de : conv.a
-    const nombre = MONEDAS_CONVERSOR.find((m) => m.codigo === moneda)?.nombre ?? moneda
+    const nombre = nombreMoneda(moneda)
     return (
       <div className={'conv-grupo' + (conv.campo === c ? ' activo' : '')}>
         <input
@@ -125,7 +129,7 @@ export function Calculadora({ cotizaciones, onCerrar }: { cotizaciones: Cotizaci
         />
         <MenuMoneda
           moneda={moneda}
-          opciones={MONEDAS_CONVERSOR}
+          opciones={opciones}
           abierto={eligiendo === c}
           onAbrir={() => setEligiendo(eligiendo === c ? null : c)}
           onElegir={(codigo) => {
@@ -165,7 +169,7 @@ export function Calculadora({ cotizaciones, onCerrar }: { cotizaciones: Cotizaci
               <small className="conv-aviso">
                 {error
                   ? 'No se puede calcular'
-                  : `Falta la cotización de ${falta.map((m) => m.codigo).join(' y ')} en Ajustes`}
+                  : `Falta la cotización de ${falta.join(' y ')} en Ajustes`}
               </small>
             )}
           </div>
