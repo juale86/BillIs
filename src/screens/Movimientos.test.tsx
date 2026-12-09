@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { db } from '../db/db'
 import type { Movimiento } from '../db/types'
 import type { Otros } from '../components/CompradosDeOtros'
-import { claveMes } from '../lib/calculos'
+import { claveMes, nombreMes } from '../lib/calculos'
 import { SIN_FILTROS_MOV } from '../lib/filtrosMov'
 import type { ItemLista } from '../lib/listas'
 import { baseNueva, guardados, mov } from '../test/fabricas'
@@ -61,13 +61,14 @@ async function abrir(movs: Movimiento[], { buscando = false } = {}) {
   const onCorregir = vi.fn()
   function Pantalla() {
     const [filtros, setFiltros] = useState(SIN_FILTROS_MOV)
+    const [elMes, setMes] = useState(mes)
     return (
       <ConDatos>
         {(datos) => (
           <Movimientos
             datos={datos}
-            mes={mes}
-            setMes={() => {}}
+            mes={elMes}
+            setMes={setMes}
             onEditar={() => {}}
             onBorrar={() => {}}
             onPagar={() => {}}
@@ -102,6 +103,16 @@ describe('compras', () => {
     await pantalla.getByRole('button', { name: 'Desplegar Coto' }).click()
     await expect.element(pantalla.getByText('Leche')).toBeVisible()
     await expect.element(pantalla.getByText('Pan')).toBeVisible()
+  })
+  test('las flechas del mes saltan solo entre meses con movimientos', async () => {
+    const haceTres = new Date(hoy.getFullYear(), hoy.getMonth() - 3, 10, 12).getTime()
+    const { pantalla } = await abrir([mov({ fecha: el(2) }), mov({ fecha: haceTres })])
+    const anterior = pantalla.getByRole('button', { name: 'Mes anterior' })
+    await anterior.click()
+    await expect.element(pantalla.getByText(nombreMes(mes - 3))).toBeVisible()
+    await expect.element(anterior).toBeDisabled()
+    await pantalla.getByRole('button', { name: 'Mes siguiente' }).click()
+    await expect.element(pantalla.getByText(nombreMes(mes))).toBeVisible()
   })
 })
 

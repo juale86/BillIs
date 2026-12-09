@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { db, nuevoBase, uuid } from '../db/db'
+import { db, nuevoBase, setAjuste, uuid } from '../db/db'
 import type { GastoCargado, Movimiento } from '../db/types'
 import { claveMes } from '../lib/calculos'
+import { CLAVE_FIJA } from '../lib/etiquetas'
 import { baseNueva, guardados, mov } from '../test/fabricas'
 import { ConDatos } from '../test/ConDatos'
 import { FormMovimiento } from './FormMovimiento'
@@ -65,6 +66,12 @@ describe('cargar un gasto', () => {
     const [g] = await guardados()
     expect(g).toMatchObject({ descripcion: 'Leche', totalCent: 120000, moneda: 'ARS' })
     expect(onPagar).toHaveBeenCalledWith(g.compraId)
+  })
+
+  test('la etiqueta fija viene puesta en un gasto nuevo', async () => {
+    await setAjuste(CLAVE_FIJA, 'Brasil')
+    const { pantalla } = await abrir()
+    await expect.element(pantalla.getByRole('button', { name: 'Quitar etiqueta Brasil' })).toBeVisible()
   })
 
   test('falta el precio: avisa y no guarda', async () => {
