@@ -2,8 +2,8 @@ import { IconoPin } from '../../components/IconoPin'
 import { getAjuste, setAjuste } from '../../db/db'
 import { avisar } from '../../lib/avisos'
 import type { Datos } from '../../lib/datos'
-import { confirmar, pedirTexto } from '../../lib/dialogos'
-import { CLAVE_ETIQUETAS, CLAVE_FIJA, cambiarEtiqueta, limpiarEtiqueta, mismaEtiqueta, sinRepetidas, tieneEtiqueta } from '../../lib/etiquetas'
+import { pedirTexto } from '../../lib/dialogos'
+import { borrarEtiqueta, CLAVE_ETIQUETAS, CLAVE_FIJA, cambiarEtiqueta, limpiarEtiqueta, mismaEtiqueta, sinRepetidas, tieneEtiqueta } from '../../lib/etiquetas'
 
 async function nuevaEtiqueta() {
   const e = limpiarEtiqueta(
@@ -24,17 +24,11 @@ async function renombrarEtiqueta(e: string) {
 export function Etiquetas({ datos }: { datos: Pick<Datos, 'etiquetas' | 'etiquetaFija' | 'movimientos'> }) {
   const { etiquetas, etiquetaFija, movimientos } = datos
 
-  async function borrarEtiqueta(e: string) {
+  /** Sin preguntar: el aviso de abajo dice de cuántos movimientos se sacó y tiene Deshacer. */
+  async function borrar(e: string) {
     const n = movimientos.filter((m) => tieneEtiqueta(m, e)).length
-    const ok = await confirmar({
-      titulo: `¿Borrar la etiqueta "${e}"?`,
-      texto: n ? `Se saca de ${n} ${n === 1 ? 'movimiento' : 'movimientos'}; los movimientos quedan.` : undefined,
-      boton: 'Borrar',
-      peligro: true,
-    })
-    if (!ok) return
-    await cambiarEtiqueta(e, null)
-    avisar(`Borraste la etiqueta "${e}"`)
+    const deshacer = await borrarEtiqueta(e)
+    avisar(`Borraste la etiqueta "${e}"${n ? ` de ${n} ${n === 1 ? 'movimiento' : 'movimientos'}` : ''}`, deshacer)
   }
 
   return (
@@ -60,7 +54,7 @@ export function Etiquetas({ datos }: { datos: Pick<Datos, 'etiquetas' | 'etiquet
               <button className="enlace" onClick={() => renombrarEtiqueta(e)}>
                 Renombrar
               </button>
-              <button className="enlace peligro" onClick={() => borrarEtiqueta(e)}>
+              <button className="enlace peligro" onClick={() => borrar(e)}>
                 Borrar
               </button>
             </li>

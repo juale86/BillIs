@@ -28,7 +28,7 @@ La cobertura usa `@vitest/coverage-v8`, que no está en `package.json`: `npm run
 - `src/test/fabricas.ts` arma movimientos, personas, métodos y categorías con lo mínimo (`mov({ totalCent: 1000 })`), fechas legibles (`dia(2026, 11, 15)`, mes de 1 a 12) y `vaciarBase()`.
 - La base local corre en memoria con `fake-indexeddb` (`src/test/setup.ts`): cada archivo arranca con una base vacía.
 
-## Qué se prueba (1.30.0: 205 tests + 23 de reglas)
+## Qué se prueba (1.31.0: 208 tests + 23 de reglas)
 
 ### Lógica pura
 

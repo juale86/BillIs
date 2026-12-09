@@ -229,6 +229,10 @@ export const rechazar = (l: Lista, uid: string) => updateDoc(refLista(l.id), { [
 export const sacarMiembro = (l: Lista, uid: string) =>
   updateDoc(refLista(l.id), { [`miembros.${uid}`]: deleteField(), miembroUids: arrayRemove(uid) })
 
+/** El Deshacer de sacar a alguien: vuelve con el mismo nombre (los permisos no se habían borrado). */
+export const devolverMiembro = (l: Lista, uid: string, nombre: string) =>
+  updateDoc(refLista(l.id), { [`miembros.${uid}`]: nombre, miembroUids: arrayUnion(uid) })
+
 export const salirDeLista = (l: Lista) => sacarMiembro(l, uidActual())
 
 export const renombrarLista = (l: Lista, nombre: string) => updateDoc(refLista(l.id), { nombre: nombre.trim().slice(0, 60) })

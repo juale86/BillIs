@@ -2,7 +2,6 @@ import { NombreItem } from '../../components/NombreItem'
 import type { Movimiento } from '../../db/types'
 import { textoCantidad } from '../../lib/cantidad'
 import type { Datos } from '../../lib/datos'
-import { confirmar } from '../../lib/dialogos'
 import type { ItemLista } from '../../lib/listas'
 import { simbolo } from '../../lib/monedas'
 import { fmt } from '../../lib/money'
@@ -43,11 +42,8 @@ export function FilaMov({ m, datos, onEditar, onBorrar }: {
     <li>
       <button
         className="mov"
-        onClick={async () =>
-          m.tipo === 'pagoDeuda'
-            ? (await confirmar({ titulo: '¿Borrar este pago de deuda?', boton: 'Borrar', peligro: true })) && onBorrar(m)
-            : onEditar(m)
-        }
+        // Un pago de deuda no se edita: tocarlo lo borra, con Deshacer en el aviso de abajo.
+        onClick={() => (m.tipo === 'pagoDeuda' ? onBorrar(m) : onEditar(m))}
       >
         <span className="mov-texto">
           {m.tipo === 'pagoDeuda' ? (

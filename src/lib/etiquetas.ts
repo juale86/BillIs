@@ -50,3 +50,18 @@ export async function cambiarEtiqueta(vieja: string, nueva: string | null) {
     if (fija && mismaEtiqueta(fija, vieja)) await setAjuste(CLAVE_FIJA, nueva)
   })
 }
+
+/** Borra la etiqueta de todos lados y devuelve cómo deshacerlo (para el Deshacer del aviso). */
+export async function borrarEtiqueta(e: string): Promise<() => Promise<void>> {
+  const antes = await db.movimientos.filter((m) => tieneEtiqueta(m, e)).toArray()
+  const guardadas = await getAjuste<string[]>(CLAVE_ETIQUETAS, [])
+  const fija = await getAjuste<string | null>(CLAVE_FIJA, null)
+  await cambiarEtiqueta(e, null)
+  return () =>
+    db.transaction('rw', db.movimientos, db.ajustes, async () => {
+      const ahora = Date.now()
+      for (const m of antes) await db.movimientos.update(m.id, { etiquetas: m.etiquetas, modificadoEn: ahora })
+      await setAjuste(CLAVE_ETIQUETAS, guardadas)
+      await setAjuste(CLAVE_FIJA, fija)
+    })
+}

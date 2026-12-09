@@ -6,7 +6,6 @@ import type { Moneda } from '../../db/types'
 import { avisar } from '../../lib/avisos'
 import { CLAVE_COTIZACIONES, cotizacionesDesde, fmtCot, traerCotizacion, type Cotizaciones } from '../../lib/conversor'
 import type { Datos } from '../../lib/datos'
-import { confirmar } from '../../lib/dialogos'
 import { catalogo, CLAVE_EXTRA, nombreMoneda, nombreMonedas, todasMonedas } from '../../lib/monedas'
 import { FilaCotizacion } from './Filas'
 
@@ -42,16 +41,14 @@ export function Monedas({ datos }: { datos: Datos }) {
     )
   }
 
+  /** Deja de ofrecerse al cargar y en la calculadora; lo ya anotado en esa moneda queda. Sin preguntar: con Deshacer. */
   async function quitar(m: Moneda) {
-    const ok = await confirmar({
-      titulo: `¿Quitar ${nombreMonedas(m).toLowerCase()}?`,
-      texto: 'Deja de ofrecerse al cargar y en la calculadora. Lo ya anotado en esa moneda queda.',
-      boton: 'Quitar',
-      peligro: true,
-    })
-    if (!ok) return
     await setAjuste(CLAVE_EXTRA, monedasExtra.filter((x) => x !== m))
     await setAjuste('monedas', activas.filter((x) => x !== m))
+    avisar(`Quitaste ${nombreMonedas(m).toLowerCase()}`, async () => {
+      await setAjuste(CLAVE_EXTRA, monedasExtra)
+      await setAjuste('monedas', activas)
+    })
   }
 
   return (

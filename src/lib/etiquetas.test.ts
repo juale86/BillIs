@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, getAjuste, setAjuste } from '../db/db'
 import { mov, vaciarBase } from '../test/fabricas'
-import { cambiarEtiqueta, limpiarEtiqueta, sinRepetidas, tieneEtiqueta, todasEtiquetas } from './etiquetas'
+import { borrarEtiqueta, cambiarEtiqueta, limpiarEtiqueta, sinRepetidas, tieneEtiqueta, todasEtiquetas } from './etiquetas'
 
 describe('etiquetas', () => {
   it('no distinguen mayúsculas ni acentos', () => {
@@ -47,5 +47,18 @@ describe('cambiarEtiqueta (en la base local)', () => {
     await cambiarEtiqueta('Brasil', null)
     expect((await db.movimientos.get(m.id))?.etiquetas).toBeUndefined()
     expect(await getAjuste('etiquetaFija', 'x')).toBeNull()
+  })
+
+  it('borrar devuelve cómo deshacerlo: vuelve a cada movimiento, a las guardadas y a la fija', async () => {
+    const m = mov({ etiquetas: ['Viaje', 'Brasil'] })
+    await db.movimientos.add(m)
+    await setAjuste('etiquetas', ['Brasil'])
+    await setAjuste('etiquetaFija', 'Brasil')
+    const deshacer = await borrarEtiqueta('Brasil')
+    expect((await db.movimientos.get(m.id))?.etiquetas).toEqual(['Viaje'])
+    await deshacer()
+    expect((await db.movimientos.get(m.id))?.etiquetas).toEqual(['Viaje', 'Brasil'])
+    expect(await getAjuste('etiquetas', [])).toEqual(['Brasil'])
+    expect(await getAjuste('etiquetaFija', null)).toBe('Brasil')
   })
 })

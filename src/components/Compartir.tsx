@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { confirmar } from '../lib/dialogos'
 import { accion, avisar, avisarError } from '../lib/avisos'
 import {
   aprobar,
   cambiarPermiso,
   cancelarPedido,
   cerrarSesionGoogle,
+  devolverMiembro,
   iniciarSesion,
   linkLista,
   pedirUnirse,
@@ -211,9 +211,11 @@ export function Miembros({
                 {dueno && u !== uid && !lista.cerrada && (
                   <button
                     className="enlace peligro"
-                    onClick={async () =>
-                      (await confirmar({ titulo: `¿Sacar a ${nombre}?`, texto: 'Deja de ver la lista. Puede volver a pedir unirse con el link.', boton: 'Sacar', peligro: true })) &&
-                      accion(sacarMiembro(lista, u))
+                    // Sin preguntar: deja de ver la lista y el aviso de abajo tiene Deshacer.
+                    onClick={() =>
+                      sacarMiembro(lista, u)
+                        .then(() => avisar(`Sacaste a ${nombre}`, () => accion(devolverMiembro(lista, u, nombre))))
+                        .catch(() => avisarError('No se pudo completar. Revisá la conexión.'))
                     }
                   >
                     Sacar
