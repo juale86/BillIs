@@ -7,7 +7,7 @@ PWA (React 19 + TS estricto + Vite 8 + vite-plugin-pwa) para anotar gastos en An
 - Actualizar `README.md` y `docs/DISEÑO.md` con cada función nueva.
 - Commit y push solo cuando el usuario lo pide. Si cambió `firestore.rules`, antes del push: `npx firebase-tools deploy --only firestore:rules --project billis-juale86`.
 - Cambios visuales grandes: mostrar capturas antes/después y esperar el OK.
-- Verificar con `npx tsc -b`, `npm run lint` (hay 13 warnings conocidos: purity/Date.now, only-export-components, immutability en tareas.ts) y `npm run build`. Opcionales: `npx knip@5` (código sin usar, configurado en `knip.json`) y `npx jscpd src --min-lines 6 --min-tokens 60` (duplicados).
+- Verificar con `npm test` (Vitest, lógica de `src/lib` y `src/db`), `npx tsc -b`, `npm run lint` (hay 13 warnings conocidos: purity/Date.now, only-export-components, immutability en tareas.ts) y `npm run build`. Opcionales: `npx knip@5` (código sin usar, configurado en `knip.json`) y `npx jscpd src --min-lines 6 --min-tokens 60` (duplicados).
 
 ## Mapa del código
 - `src/App.tsx`: pestañas (Movimientos, Listas, Tareas + íconos Resumen, Calculadora, Ajustes), formulario abierto (`Form`: nuevo, editando, prefill de lista, corrección), Pagar, registro de avisos con Deshacer, invitaciones `?lista=` / `?tareas=`, sincronización gasto → ítem (`sincronizarItem`).
@@ -25,5 +25,6 @@ PWA (React 19 + TS estricto + Vite 8 + vite-plugin-pwa) para anotar gastos en An
 - Todo gasto nuevo entra en la compra en curso (`compraId`); Pagar la cierra.
 
 ## Probar
+- Vitest: `*.test.ts` al lado de cada archivo, ayudantes en `src/test/fabricas.ts`, IndexedDB en memoria (`src/test/setup.ts`). Criterios y pendientes en `docs/TESTS.md`: pocos tests con nombre-frase, nada de Firebase ni de archivos triviales. Las pantallas se van a probar con Vitest Browser Mode (todavía no).
 - Playwright (`playwright-core@1.49.1`, chromium en `~/.cache/ms-playwright`) instalado en el scratchpad, viewport 360×760.
 - Emuladores (requieren Java 21, bajarlo al scratchpad si no está): `JAVA_HOME=… npx firebase-tools emulators:start --only auth,firestore --project billis-juale86` y build con `VITE_EMULADORES=1 VITE_FIREBASE_API_KEY=demo npx vite build --outDir <scratch>/dist-emu`. Login del emulador: popup → "Add new account" → `#email-input` → `#sign-in`.

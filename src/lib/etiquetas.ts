@@ -29,7 +29,7 @@ export const todasEtiquetas = (movs: Movimiento[], guardadas: string[]) =>
   sinRepetidas([...guardadas, ...movs.flatMap((m) => m.etiquetas ?? [])]).sort((a, b) => a.localeCompare(b, 'es'))
 
 /** Limpia lo escrito: sin espacios de más ni "#" adelante, hasta 30 letras. */
-export const limpiarEtiqueta = (e: string) => e.replace(/^#+/, '').trim().replace(/\s+/g, ' ').slice(0, 30)
+export const limpiarEtiqueta = (e: string) => e.trim().replace(/^#+/, '').trim().replace(/\s+/g, ' ').slice(0, 30)
 
 /** Renombra (o, con `nueva` null, quita) una etiqueta en todos los movimientos y en los ajustes. */
 export async function cambiarEtiqueta(vieja: string, nueva: string | null) {

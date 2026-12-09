@@ -35,7 +35,8 @@ export function sugerirDescripciones(movs: Movimiento[], tipo: 'gasto' | 'ingres
       const n = normalizar(d)
       return n !== q && alInicio.test(n)
     })
-    .sort((a, b) => Number(!normalizar(b).startsWith(q)) - Number(!normalizar(a).startsWith(q)))
+    // Primero lo que empieza igual ("Pan lactal" antes que "Harina para pan").
+    .sort((a, b) => Number(!normalizar(a).startsWith(q)) - Number(!normalizar(b).startsWith(q)))
     .slice(0, 6)
 }
 

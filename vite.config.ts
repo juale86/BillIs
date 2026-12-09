@@ -23,7 +23,7 @@ export default defineConfig({
       manifest: {
         name: 'BillIs',
         short_name: 'BillIs',
-        description: 'Gastos e ingresos en segundos',
+        description: 'La lista de compras compartida que se convierte en tus gastos',
         lang: 'es-AR',
         start_url: './',
         scope: './',

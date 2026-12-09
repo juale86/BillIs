@@ -5,13 +5,15 @@
 <h1 align="center">BillIs</h1>
 
 <p align="center">
-  Gastos e ingresos en segundos, desde la pantalla principal de tu Android.<br>
+  La lista de compras compartida que se convierte en tus gastos mientras comprás.<br>
   <a href="https://juale86.github.io/BillIs/"><strong>juale86.github.io/BillIs</strong></a>
 </p>
 
 ---
 
-BillIs es una aplicación web progresiva (PWA) para registrar gastos e ingresos personales con la menor fricción posible: el ícono abre directo en "nuevo gasto", el lugar y el pagador se recuerdan, el último precio de cada producto se precarga y una compra completa se paga una sola vez al final, como en la caja del súper.
+BillIs es una aplicación web progresiva (PWA) para Android. En casa, cualquiera anota lo que falta en una **lista de compras compartida**; en el súper, cada producto que metés al changuito se tilda cargando su precio, y quienes comparten la lista lo ven al instante. En la caja pagás la compra **una sola vez**, y lo que compraste ya quedó anotado como gasto, con tu parte si lo pagó otra persona.
+
+Alrededor de eso, es una libreta de gastos e ingresos con la menor fricción posible: el ícono abre directo en "nuevo gasto", el lugar y el pagador se recuerdan y el último precio de cada producto se precarga.
 
 Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet son las **listas de compras** y las **tareas** compartidas, que usan Firebase.
 
@@ -23,6 +25,20 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 </p>
 
 ## Funcionalidades
+
+### Listas de compras compartidas
+- **Varias listas** (súper, ferretería, un cumpleaños), cada una con su propio link para compartir.
+- Inicio de sesión con **Google**; quien abre el link **pide unirse** y el dueño **aprueba**.
+- El dueño renombra (lápiz) y borra (✕, con confirmación) cada lista desde el menú, la cierra y **da permisos** a cada miembro: por defecto solo agregar; con un toque, también comprar o editar todo. Cerrada, solo el dueño corrige sus ítems.
+- Dos campos siempre a la vista: **Agregar a la lista** (con cantidad, marca y grupo) y **Buscar y filtrar**, que busca solo entre lo pendiente y filtra por quién lo agregó.
+- **Agregar** pone el ítem arriba; **Agregar y comprar** además abre el gasto, para lo que encontrás en el súper sin tenerlo anotado.
+- Cada ítem en un renglón: producto, marca y cantidad (`x2`) pegados, igual que en Movimientos; los chips de grupo tienen todos el mismo ancho; el **lápiz** abre el formulario con sus datos para corregirlos y la **✕** lo quita, con **Deshacer**.
+- Tres órdenes que se alternan con un botón: **manual** (arrastrando ≡, lo último primero), **alfabético** y **por grupos** de compra (Almacén, Bebidas, Frescos, Carnicería, Verdulería, Congelados, Mascotas, Limpieza, Herramientas). El grupo se adivina por el nombre, se corrige con un toque y se recuerda. Los grupos se renombran, borran y agregan desde Ajustes.
+- Tocar un ítem abre el formulario de gasto con todo precargado; al guardar pasa a **Comprados** con su monto, visible para todos. Tocar un comprado abre su gasto y el botón − lo devuelve a pendientes.
+- El dueño **corrige lo que compró otro miembro** con el mismo formulario de gasto completo (en la lista con el lápiz, o en Movimientos tocando el renglón gris). Debajo de cada campo cambiado ve lo que había cargado esa persona, siempre contra lo primero que cargó; la corrección se aplica también al gasto en el teléfono de quien compró.
+- **Total** de la lista en vivo, siempre visible abajo; al lado, **Cerrar lista** la archiva y ofrece empezar otra con lo que quedó pendiente. También se cierra cuando el dueño paga la compra, y si quedó de otro día pregunta si empezar una nueva.
+- Funciona **sin señal** y se sincroniza al volver la conexión.
+
 
 ### Carga rápida
 - **Gasto o ingreso** con un interruptor (solo al cargar uno nuevo; al editar o comprar de la lista el tipo queda fijo); formulario compacto, sin títulos: cada campo se explica con un ejemplo.
@@ -52,19 +68,6 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 ### Deudas compartidas
 - Campo **pagador** y **mi parte** (todo, mitad, nada o %): si pagó otra persona, le debés tu parte; si pagaste vos y compartís, te deben la diferencia.
 - **Saldos con personas** dentro de Resumen (solo aparece si hay deudas), por moneda, con registro de pagos para saldar.
-
-### Listas de compras compartidas
-- **Varias listas** (súper, ferretería, un cumpleaños), cada una con su propio link para compartir.
-- Inicio de sesión con **Google**; quien abre el link **pide unirse** y el dueño **aprueba**.
-- El dueño renombra (lápiz) y borra (✕, con confirmación) cada lista desde el menú, la cierra y **da permisos** a cada miembro: por defecto solo agregar; con un toque, también comprar o editar todo. Cerrada, solo el dueño corrige sus ítems.
-- Dos campos siempre a la vista: **Agregar a la lista** (con cantidad, marca y grupo) y **Buscar y filtrar**, que busca solo entre lo pendiente y filtra por quién lo agregó.
-- **Agregar** pone el ítem arriba; **Agregar y comprar** además abre el gasto, para lo que encontrás en el súper sin tenerlo anotado.
-- Cada ítem en un renglón: producto, marca y cantidad (`x2`) pegados, igual que en Movimientos; los chips de grupo tienen todos el mismo ancho; el **lápiz** abre el formulario con sus datos para corregirlos y la **✕** lo quita, con **Deshacer**.
-- Tres órdenes que se alternan con un botón: **manual** (arrastrando ≡, lo último primero), **alfabético** y **por grupos** de compra (Almacén, Bebidas, Frescos, Carnicería, Verdulería, Congelados, Mascotas, Limpieza, Herramientas). El grupo se adivina por el nombre, se corrige con un toque y se recuerda. Los grupos se renombran, borran y agregan desde Ajustes.
-- Tocar un ítem abre el formulario de gasto con todo precargado; al guardar pasa a **Comprados** con su monto, visible para todos. Tocar un comprado abre su gasto y el botón − lo devuelve a pendientes.
-- El dueño **corrige lo que compró otro miembro** con el mismo formulario de gasto completo (en la lista con el lápiz, o en Movimientos tocando el renglón gris). Debajo de cada campo cambiado ve lo que había cargado esa persona, siempre contra lo primero que cargó; la corrección se aplica también al gasto en el teléfono de quien compró.
-- **Total** de la lista en vivo, siempre visible abajo; al lado, **Cerrar lista** la archiva y ofrece empezar otra con lo que quedó pendiente. También se cierra cuando el dueño paga la compra, y si quedó de otro día pregunta si empezar una nueva.
-- Funciona **sin señal** y se sincroniza al volver la conexión.
 
 ### Tareas
 - Pestaña **Tareas** con **secciones** (por ejemplo Viaje o Casa) y, dentro de cada una, **subsecciones** (Qué hacer allá, Cosas para buscar, Comprar antes). **Todo** muestra todas juntas.
@@ -96,7 +99,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 | Listas y tareas compartidas | [Firebase](https://firebase.google.com): Cloud Firestore con caché offline y Authentication (Google) |
 | PWA | [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app) (Workbox) y `@vite-pwa/assets-generator` para los íconos |
 | Tipografía | Barlow (textos) y Barlow Semi Condensed (montos), autoalojadas con Fontsource |
-| Calidad | `tsc` estricto y [oxlint](https://oxc.rs) |
+| Calidad | `tsc` estricto, [oxlint](https://oxc.rs) y tests con [Vitest](https://vitest.dev) |
 | Publicación | GitHub Actions → GitHub Pages |
 
 ### Decisiones de arquitectura
@@ -115,7 +118,9 @@ src/
 ├── db/                   Esquema Dexie y tipos del modelo
 └── lib/                  Cálculos (promos, cuotas, saldos), sugerencias, sesión de compra,
                           grupos de compra, historial, respaldo, tema, filtros, tareas y cliente de Firebase
+src/**/*.test.ts          Tests de Vitest, al lado del archivo que prueban
 docs/DISEÑO.md            Decisiones de diseño y temas pendientes
+docs/TESTS.md             Qué se prueba y qué tests faltan
 firestore.rules           Reglas de seguridad de las listas y las tareas
 ```
 
@@ -143,6 +148,7 @@ Sin ese archivo la app funciona igual y solo las listas quedan desactivadas.
 | `npm run build` | Verificación de tipos y build de producción con service worker |
 | `npm run preview` | Sirve el build en `http://localhost:4173/BillIs/` |
 | `npm run lint` | Análisis estático con oxlint |
+| `npm test` | Tests de la lógica con Vitest (`npm run test:watch` los repite al guardar) |
 
 ### Emuladores de Firebase
 
@@ -157,7 +163,7 @@ El emulador de Auth reemplaza el inicio de sesión con Google por cuentas de pru
 
 ## Publicación
 
-Cada push a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que compila la app y la publica en GitHub Pages. La clave de Firebase se inyecta desde el secret del repositorio `VITE_FIREBASE_API_KEY`.
+Cada push a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que corre los tests, compila la app y la publica en GitHub Pages. Si un test falla, no se publica. La clave de Firebase se inyecta desde el secret del repositorio `VITE_FIREBASE_API_KEY`.
 
 Otras tareas:
 
