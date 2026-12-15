@@ -122,7 +122,7 @@ async function abrir(items: ItemLista[], { l = lista(), uid = 'u-yo', orden = 'g
 const enTienda = (nombre: string) => tienda.items.find((it) => it.nombre === nombre)
 
 describe('pendientes', () => {
-  test('por grupos: cada pendiente bajo su grupo, lo comprado abajo con quién lo compró y el total', async () => {
+  test('por grupos: cada pendiente bajo su grupo, lo comprado abajo y plegado con quién lo compró, y el total', async () => {
     const { pantalla } = await abrir([
       item('Leche', { grupo: 'frescos' }),
       item('Lavandina', { grupo: 'limpieza' }),
@@ -137,6 +137,9 @@ describe('pendientes', () => {
       'Sin grupo',
       'Comprados (1)',
     ])
+    // Lo comprado arranca plegado; se abre tocando el título.
+    await expect.element(pantalla.getByText('compró Ana')).not.toBeInTheDocument()
+    await pantalla.getByRole('button', { name: 'Comprados (1)' }).click()
     await expect.element(pantalla.getByText('compró Ana')).toBeVisible()
     await expect.element(pantalla.getByText(/^\$\s2\.500,00$/).last()).toBeVisible()
   })
@@ -154,14 +157,16 @@ describe('pendientes', () => {
     await expect.element(pantalla.getByRole('textbox', { name: 'Agregar a la lista' })).toHaveValue('')
   })
 
-  test('"Agregar y comprar" agrega y abre el gasto', async () => {
-    const { pantalla, onComprar } = await abrir([])
+  test('"Agregar y comprar" agrega y abre el gasto; el círculo de un pendiente también lo compra', async () => {
+    const { pantalla, onComprar } = await abrir([item('Pilas')])
     await pantalla.getByRole('textbox', { name: 'Agregar a la lista' }).fill('Pan')
     await pantalla.getByRole('button', { name: 'Agregar y comprar' }).click()
     expect(onComprar).toHaveBeenCalledWith('L1', expect.objectContaining({ nombre: 'Pan' }))
+    await pantalla.getByRole('checkbox', { name: 'Comprar Pilas' }).click()
+    expect(onComprar).toHaveBeenLastCalledWith('L1', expect.objectContaining({ nombre: 'Pilas' }))
   })
 
-  test('el lápiz corrige nombre, cantidad y marca en el mismo formulario', async () => {
+  test('tocar un pendiente lo corrige (nombre, cantidad y marca) en el formulario de arriba', async () => {
     const { pantalla } = await abrir([item('Lech')])
     await pantalla.getByRole('button', { name: 'Corregir Lech' }).click()
     const campo = pantalla.getByRole('textbox', { name: 'Producto (corrigiendo Lech)' })
@@ -193,11 +198,13 @@ describe('pendientes', () => {
     expect(enTienda('Pilas')?.grupo).toBe('herramientas')
   })
 
-  test('buscar por quien agregó deja solo lo suyo y esconde lo comprado', async () => {
-    const { pantalla } = await abrir([item('Pilas'), item('Galletitas', { agregadoPorUid: 'u-ana', agregadoPor: 'Ana' }), comprado('Yerba', 1000)])
+  test('buscar por quien agregó deja solo lo suyo, también lo comprado y desplegado', async () => {
+    const ana = { agregadoPorUid: 'u-ana', agregadoPor: 'Ana' }
+    const { pantalla } = await abrir([item('Pilas'), item('Galletitas', ana), comprado('Yerba', 1000), comprado('Mate', 1000, 'u-yo', 'Juan', ana)])
     await pantalla.getByRole('searchbox', { name: 'Buscar y filtrar' }).click()
     await pantalla.getByRole('button', { name: 'Agregado por Ana' }).click()
     await expect.element(pantalla.getByText('Galletitas')).toBeVisible()
+    await expect.element(pantalla.getByText('Mate')).toBeVisible()
     await expect.element(pantalla.getByText('Pilas')).not.toBeInTheDocument()
     await expect.element(pantalla.getByText('Yerba')).not.toBeInTheDocument()
   })
@@ -208,6 +215,7 @@ describe('comprados', () => {
     const it = comprado('Yerba', 250000)
     const gasto = mov({ descripcion: 'Yerba', totalCent: 250000, listaItem: { listaId: 'L1', itemId: it.id } })
     const { pantalla, onBorrarGasto } = await abrir([it], { movs: [gasto] })
+    await pantalla.getByRole('button', { name: 'Comprados (1)' }).click()
     await pantalla.getByRole('button', { name: 'Volver Yerba a pendientes' }).click()
     await expect.element(pantalla.getByRole('alertdialog', { name: /¿Borrar también el gasto de \$\s2\.500,00\?/ })).toBeVisible()
     await pantalla.getByRole('button', { name: 'Cancelar' }).click()
@@ -222,7 +230,7 @@ describe('permisos', () => {
   test('un miembro con los permisos de siempre agrega pero no compra ni corrige lo ajeno', async () => {
     const { pantalla } = await abrir([item('Pilas')], { uid: 'u-ana' })
     await expect.element(pantalla.getByRole('textbox', { name: 'Agregar a la lista' })).toBeVisible()
-    await expect.element(pantalla.getByRole('button', { name: 'Pilas (no tenés permiso para comprar)' })).toBeDisabled()
+    await expect.element(pantalla.getByRole('checkbox', { name: 'Pilas (no tenés permiso para comprar)' })).toBeDisabled()
     await expect.element(pantalla.getByRole('button', { name: 'Corregir Pilas' })).not.toBeInTheDocument()
     await expect.element(pantalla.getByRole('button', { name: 'Cerrar lista' })).not.toBeInTheDocument()
   })

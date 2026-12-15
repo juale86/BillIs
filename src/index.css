@@ -485,12 +485,16 @@ main {
   /* Lo último de la pantalla queda por encima de los botones flotantes (+ y Pagar, 56 px a 64 px del borde). */
   padding-bottom: calc(64px + 56px + 16px + env(safe-area-inset-bottom));
 }
-/* En Listas lo último termina pegado al Total fijo; con "Pagar" flotando encima del Total, se deja su lugar. */
+/* En Listas lo último termina pegado al Total fijo; con "Pagar" o el + flotando encima del Total, se deja su lugar. */
 .app:has(.total-fijo) main {
   padding-bottom: calc(var(--alto-tabs) + var(--alto-total) + env(safe-area-inset-bottom));
 }
 .app:has(.total-fijo):has(.flotantes .pagar) main {
   padding-bottom: calc(var(--alto-tabs) + 64px + 48px + 8px + env(safe-area-inset-bottom));
+}
+/* Con el + de lista nueva, también se deja su lugar (56 px). */
+.app:has(.total-fijo):has(.fab-lista) main {
+  padding-bottom: calc(var(--alto-tabs) + 64px + 56px + 8px + env(safe-area-inset-bottom));
 }
 .pantalla {
   padding: 0 16px;
@@ -1779,6 +1783,16 @@ button.compra-cab {
   color: var(--birome);
 }
 
+/* Lista: "Agregar a la lista" y "Buscar y filtrar" quedan fijos arriba; la lista pasa por detrás. */
+.agregar-item {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 6px 16px 8px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--renglon);
+}
 /* Lista: "Agregar a la lista" y "Buscar y filtrar", siempre uno al lado del otro. */
 .entradas-lista {
   display: flex;
@@ -1915,16 +1929,15 @@ button.compra-cab {
 .lapiz {
   color: var(--lapiz);
 }
-/* Lápiz pegado a la ✕. */
-.item-acciones-par {
-  flex: none;
-  display: flex;
-}
-.item-acciones-par .chico-icono {
-  min-width: 36px;
-}
-.item-acciones-par .quitar {
+.item-lista .quitar {
   font-size: var(--t-l);
+}
+/* El círculo de comprar, a la izquierda; con la manija adelante no se corre hacia afuera. */
+.item-lista .manija + .tilde {
+  margin-left: -4px;
+}
+.lista.en-grupo .tilde {
+  height: 34px;
 }
 
 /* Por grupos: ítems más juntos dentro del grupo y un poco más de aire entre grupos. */
@@ -1963,6 +1976,16 @@ button.compra-cab {
 /* En Listas, "Pagar" flota por encima del Total. */
 .flotantes.sobre-total {
   bottom: calc(var(--alto-tabs) + 64px + env(safe-area-inset-bottom));
+}
+/* El + de Listas (lista nueva) va en el mismo lugar que el + de Movimientos; "Pagar" se corre a su izquierda. */
+.fab-lista {
+  position: fixed;
+  right: max(16px, calc(50% - 264px));
+  bottom: calc(var(--alto-tabs) + 64px + env(safe-area-inset-bottom));
+  z-index: 3;
+}
+.app:has(.fab-lista) .flotantes.sobre-total {
+  right: calc(max(16px, calc(50% - 264px)) + 56px + 10px);
 }
 /* Las pestañas miden exactamente --alto-tabs, así lo fijo de abajo (Total, Pagar) se apoya justo encima. */
 .tabs > button {

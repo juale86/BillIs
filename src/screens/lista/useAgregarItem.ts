@@ -15,11 +15,11 @@ interface Params {
   onComprar: (listaId: string, item: ItemLista) => void
 }
 
-/** El formulario de arriba de la lista: agregar un ítem o corregir uno (lápiz), y si se está buscando. */
+/** El formulario de arriba de la lista: agregar un ítem o corregir uno (tocándolo), y si se está buscando. */
 export function useAgregarItem({ datos, listaId, items, yo, onComprar }: Params) {
   // Qué se muestra debajo de los dos campos: el formulario de agregar o los filtros de búsqueda.
   const [modo, setModo] = useState<'agregar' | 'buscar' | null>(null)
-  // Ítem cuyo nombre se está corrigiendo en el campo "Agregar a la lista" (lápiz).
+  // Ítem cuyo nombre se está corrigiendo en el campo "Agregar a la lista" (tocándolo).
   const [editando, setEditando] = useState<ItemLista | null>(null)
   const [nuevo, setNuevo] = useState('')
   const [cantidad, setCantidad] = useState('')
@@ -46,7 +46,7 @@ export function useAgregarItem({ datos, listaId, items, yo, onComprar }: Params)
     if (datos.gruposAprendidos[n] !== grupo) setAjuste('gruposLista', { ...datos.gruposAprendidos, [n]: grupo })
   }
 
-  /** Lápiz: abre el mismo formulario de agregar, con los datos del ítem para corregirlos. */
+  /** Tocar un pendiente (o el lápiz): el formulario fijo de arriba, con los datos del ítem para corregirlos. */
   function empezarAEditar(it: ItemLista) {
     setEditando(it)
     setNuevo(it.nombre)
@@ -56,7 +56,8 @@ export function useAgregarItem({ datos, listaId, items, yo, onComprar }: Params)
     setGrupoElegido(grupoPorId(datos.grupos, it.grupo) ? it.grupo : undefined)
     setModo('agregar')
     requestAnimationFrame(() => {
-      refNuevo.current?.focus()
+      // El formulario está fijo arriba: la lista no se mueve.
+      refNuevo.current?.focus({ preventScroll: true })
       refNuevo.current?.select()
     })
   }

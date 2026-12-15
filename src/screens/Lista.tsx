@@ -169,6 +169,11 @@ function ConUsuario(props: Props & { uid: string; email: string }) {
       )}
 
       <VistaLista {...props} key={actual.id} lista={actual} yo={yo} orden={orden} />
+
+      {/* Como el + de Movimientos, sobre el Total; si hay "Pagar", queda a su derecha. */}
+      <button className="fab fab-lista" aria-label="Nueva lista" onClick={nuevaLista}>
+        +
+      </button>
     </section>
   )
 }

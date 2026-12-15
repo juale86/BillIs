@@ -40,7 +40,7 @@ interface PropsPendiente {
   onQuitar: () => void
 }
 
-/** Fila de un pendiente: tocarla lo compra; chip del grupo, lápiz y ✕ si se puede corregir. */
+/** Fila de un pendiente: el círculo lo compra; tocar el nombre lo corrige arriba. Chip del grupo y ✕ si se puede corregir. */
 export function FilaPendiente(props: PropsPendiente) {
   const { it, grupo: g, cortos, arrastre, cerrada, puedeComprar, corrige, onComprar, onGrupo, onEditar, onQuitar } = props
   return (
@@ -53,11 +53,19 @@ export function FilaPendiente(props: PropsPendiente) {
         </span>
       )}
       <button
-        className="item-boton item-renglon"
+        className="tilde"
+        role="checkbox"
+        aria-checked={false}
         disabled={cerrada || !puedeComprar}
-        aria-label={!cerrada && !puedeComprar ? `${it.nombre} (no tenés permiso para comprar)` : undefined}
+        aria-label={!cerrada && !puedeComprar ? `${it.nombre} (no tenés permiso para comprar)` : `Comprar ${it.nombre}`}
         onClick={onComprar}
       >
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <circle cx="11" cy="11" r="9.25" />
+          <path d="M6.6 11.4l3 3 5.8-6.3" />
+        </svg>
+      </button>
+      <button className="item-boton item-renglon" disabled={!corrige} aria-label={corrige ? `Corregir ${it.nombre}` : undefined} onClick={onEditar}>
         <NombreItem nombre={it.nombre} marca={it.marca} cantidad={textoCantidad(it.cantidad)} />
       </button>
       {corrige && (
@@ -74,16 +82,10 @@ export function FilaPendiente(props: PropsPendiente) {
           <span aria-hidden="true">▾</span>
         </button>
       )}
-      {corrige && (
-        // Lápiz y ✕ juntos, como un par de acciones sobre el ítem.
-        <span className="item-acciones-par">
-          <Lapiz it={it} onClick={onEditar} />
-          {!cerrada && (
-            <button className="icono chico-icono quitar" aria-label={`Quitar ${it.nombre}`} onClick={onQuitar}>
-              ✕
-            </button>
-          )}
-        </span>
+      {corrige && !cerrada && (
+        <button className="icono chico-icono quitar" aria-label={`Quitar ${it.nombre}`} onClick={onQuitar}>
+          ✕
+        </button>
       )}
     </li>
   )

@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * Los dos campos de arriba ("Agregar a la lista" y "Buscar y filtrar") y, al agregar o corregir (lápiz),
+ * Los dos campos de arriba ("Agregar a la lista" y "Buscar y filtrar") y, al agregar o corregir (tocando un pendiente),
  * cantidad, marca, grupo y los botones.
  */
 export function AgregarItem({ f, grupos, filtros, setFiltros, agrega, puedeComprar }: Props) {
@@ -142,7 +142,7 @@ export function AgregarItem({ f, grupos, filtros, setFiltros, agrega, puedeCompr
               </select>
             </label>
           </div>
-          {/* Mismo formulario para agregar y para corregir (lápiz); solo cambian los botones. */}
+          {/* Mismo formulario para agregar y para corregir (tocando un pendiente); solo cambian los botones. */}
           <div className="fila botones-agregar">
             {editando ? (
               <>

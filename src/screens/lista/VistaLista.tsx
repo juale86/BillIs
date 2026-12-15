@@ -43,12 +43,20 @@ export function VistaLista(props: Props & { uid: string; lista: TLista; yo: stri
   const f = useAgregarItem({ datos, listaId: lista.id, items, yo, onComprar })
   const { modo, aprender, empezarAEditar } = f
   const [eligiendoGrupo, setEligiendoGrupo] = useState<ItemLista | null>(null)
+  // Lo comprado arranca plegado: no molesta mientras se busca lo que falta. Con un filtro puesto se despliega
+  // solo (lo que coincide se ve), y se puede plegar aparte.
+  const [verComprados, setVerComprados] = useState(false)
+  const [plegadosAlFiltrar, setPlegadosAlFiltrar] = useState(false)
 
-  // Al buscar solo importan los pendientes: lo comprado no se muestra.
-  const buscando = modo === 'buscar' || hayFiltrosLista(filtros)
+  // Buscar y filtrar alcanza a pendientes y comprados.
+  const filtrando = hayFiltrosLista(filtros)
   const todosPendientes = useMemo(() => items.filter((i) => !i.comprado), [items])
   const pendientes = filtrar(todosPendientes, filtros)
-  const comprados = buscando ? [] : items.filter((i) => i.comprado).sort((a, b) => b.modificadoEn - a.modificadoEn)
+  const comprados = filtrar(
+    items.filter((i) => i.comprado),
+    filtros,
+  ).sort((a, b) => b.modificadoEn - a.modificadoEn)
+  const compradosAbiertos = filtrando ? !plegadosAlFiltrar : verComprados
   // Quién puede haber agregado: los miembros de la lista y quien haya agregado algo (aunque ya no esté).
   const quienes = new Map<string, string>(items.map((i) => [i.agregadoPorUid, i.agregadoPor]))
   for (const [u, n] of Object.entries(lista.miembros ?? {})) quienes.set(u, n)
@@ -185,7 +193,7 @@ export function VistaLista(props: Props & { uid: string; lista: TLista; yo: stri
       {error && <p className="error">No se pudo leer la lista: {error}</p>}
       {cargando && !error && <p className="vacio">Cargando…</p>}
       {!cargando && items.length === 0 && !cerrada && <p className="vacio">La lista está vacía. Anotá lo que falta.</p>}
-      {!cargando && buscando && hayFiltrosLista(filtros) && todosPendientes.length > 0 && pendientes.length === 0 && (
+      {!cargando && filtrando && items.length > 0 && pendientes.length === 0 && comprados.length === 0 && (
         <p className="vacio">No hay coincidencias en la lista</p>
       )}
 
@@ -202,26 +210,33 @@ export function VistaLista(props: Props & { uid: string; lista: TLista; yo: stri
 
       {comprados.length > 0 && (
         <>
-          <div className="lista-sub">
+          <button
+            className="lista-sub hechas-tit"
+            aria-expanded={compradosAbiertos}
+            onClick={() => (filtrando ? setPlegadosAlFiltrar(compradosAbiertos) : setVerComprados(!verComprados))}
+          >
             <span>Comprados ({comprados.length})</span>
-          </div>
-          <ul className="lista">
-            {comprados.map((it) => (
-              <FilaComprada
-                key={it.id}
-                it={it}
-                gasto={miGasto(it)}
-                uid={uid}
-                dueno={dueno}
-                cerrada={cerrada}
-                puedeComprar={puede.comprar}
-                onVerGasto={onVerGasto}
-                onCorregir={() => onCorregir(lista.id, it)}
-                onEditar={() => empezarAEditar(it)}
-                onPendiente={() => aPendiente(it)}
-              />
-            ))}
-          </ul>
+            <span aria-hidden="true">{compradosAbiertos ? '▾' : '▸'}</span>
+          </button>
+          {compradosAbiertos && (
+            <ul className="lista">
+              {comprados.map((it) => (
+                <FilaComprada
+                  key={it.id}
+                  it={it}
+                  gasto={miGasto(it)}
+                  uid={uid}
+                  dueno={dueno}
+                  cerrada={cerrada}
+                  puedeComprar={puede.comprar}
+                  onVerGasto={onVerGasto}
+                  onCorregir={() => onCorregir(lista.id, it)}
+                  onEditar={() => empezarAEditar(it)}
+                  onPendiente={() => aPendiente(it)}
+                />
+              ))}
+            </ul>
+          )}
         </>
       )}
 
