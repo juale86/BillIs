@@ -5,7 +5,7 @@ Registro rápido de gastos e ingresos personales. PWA instalable en Android.
 ## Plataforma
 
 - Vite + React + TypeScript, `vite-plugin-pwa`, Dexie (IndexedDB).
-- El ícono abre directo en "nuevo gasto". Accesos directos (mantener apretado): **Gasto** (`/?nuevo=gasto`) e **Ingreso** (`/?nuevo=ingreso`).
+- Al abrir, desde 1.36, la app va a lo elegido en **Ajustes → Al abrir la app** (Nuevo movimiento, Calculadora, Tareas o Estadísticas = Resumen); sin elegir, muestra **cuatro botones** con esas opciones y debajo de cada uno un círculo **"Al abrir"** (uno solo marcado) para que la próxima vez abra directo ahí, con un aviso de que se cambia en Ajustes. Se guarda por teléfono (`billis.inicio` en localStorage, `lib/inicio.ts`; pantalla en `app/Inicio.tsx`). Hasta 1.35 el ícono abría siempre en "nuevo gasto". Las invitaciones (`?lista=`, `?tareas=`) y los accesos directos ganan sobre lo elegido. Accesos directos (mantener apretado): **Gasto** (`/?nuevo=gasto`) e **Ingreso** (`/?nuevo=ingreso`).
 - 100 % local, pero preparado para sincronizar:
   - IDs UUID, `creadoEn` / `modificadoEn` en cada registro.
   - Borrado lógico (`borradoEn`).
@@ -156,7 +156,7 @@ Enteros en centavos. Se muestran con `Intl` `es-AR` ($ 1.234,56).
 
 - Vienen Almacén, Bebidas, Frescos, Carnicería, Verdulería, Congelados, Mascotas, Limpieza y Herramientas (`src/lib/grupos.ts`).
 - Menú de listas (desde 1.17.3): el contenido de cada sección (Tus listas, Miembros, Cerradas) va más adentro que su título, y los permisos de cada miembro quedan a la derecha de su nombre.
-- Desde 1.14 se **editan en Ajustes** (renombrar, borrar, agregar, con Deshacer). Se guardan en este teléfono (`gruposCompra` en ajustes; mientras no se tocan, valen los de la app). Los ítems guardan el id del grupo: renombrar no los mueve; si se borra un grupo, sus ítems se ven en "Sin grupo" y el diccionario deja de proponerlo. Un grupo agregado se ve "Sin grupo" en los teléfonos que no lo tienen. Desde 1.29 el **orden** se cambia con las flechas ↑ ↓ de cada grupo (el primero no sube, el último no baja); es el orden de "Por grupos" en la lista.
+- Desde 1.14 se **editan en Ajustes** (renombrar, borrar, agregar, con Deshacer). Se guardan en este teléfono (`gruposCompra` en ajustes; mientras no se tocan, valen los de la app). Los ítems guardan el id del grupo: renombrar no los mueve; si se borra un grupo, sus ítems se ven en "Sin grupo" y el diccionario deja de proponerlo. Un grupo agregado se ve "Sin grupo" en los teléfonos que no lo tienen. Desde 1.29 el **orden** se cambia en Ajustes; es el orden de "Por grupos" en la lista. Desde 1.36 se **arrastra la manija ≡** de la izquierda de cada grupo, como los ítems de la lista en orden manual (antes, flechas ↑ ↓; la manija es `components/Manija.tsx`, compartida).
 - En el campo **Agregar a la lista**, la tecla del teclado es "Siguiente": pasa a Cant, de ahí a Marca, y en Marca "Listo" agrega (desde 1.18.3).
 - Se **adivinan** por palabras del nombre (gana la coincidencia más larga: "leche en polvo" → Almacén, "leche" → Frescos). Antes que el diccionario, se usa lo elegido a mano en este teléfono (`gruposLista` en ajustes) y lo que ya tiene la lista para ese nombre.
 - Sin adivinanza, el campo Grupo aparece **resaltado** pero es opcional. Cada pendiente tiene un **chip** con su grupo que se toca para corregirlo, y se recuerda.

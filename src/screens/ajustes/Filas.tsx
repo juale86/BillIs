@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { Manija } from '../../components/Manija'
+import type { useArrastre } from '../../components/useArrastre'
 import { Bandera } from '../../components/Bandera'
 import { setAjuste } from '../../db/db'
 import type { Moneda } from '../../db/types'
@@ -87,28 +89,17 @@ export function FilaEditable(props: {
   accion?: string
   onRenombrar: () => void
   onBorrar: () => void
-  /** Sin la función, la flecha se ve apagada (el primero no sube, el último no baja). */
-  onSubir?: () => void
-  onBajar?: () => void
-  conOrden?: boolean
+  /** Se reordena arrastrando la manija ≡ de la izquierda (como los ítems de la lista). */
+  arrastre?: { arrastrando: boolean; estilo: CSSProperties | undefined; manija: ReturnType<ReturnType<typeof useArrastre>['manija']> }
 }) {
-  const { nombre, detalle, accion = 'Renombrar', onRenombrar, onBorrar, onSubir, onBajar, conOrden } = props
+  const { nombre, detalle, accion = 'Renombrar', onRenombrar, onBorrar, arrastre } = props
   return (
-    <li className="item-ajuste">
+    <li className={'item-ajuste' + (arrastre?.arrastrando ? ' arrastrando' : '')} style={arrastre?.estilo}>
+      {arrastre && <Manija nombre={nombre} props={arrastre.manija} />}
       <span>
         {nombre}
         {detalle && <small className="item-det">{detalle}</small>}
       </span>
-      {conOrden && (
-        <span className="orden-flechas">
-          <button className="icono" aria-label={`Subir ${nombre}`} disabled={!onSubir} onClick={onSubir}>
-            ↑
-          </button>
-          <button className="icono" aria-label={`Bajar ${nombre}`} disabled={!onBajar} onClick={onBajar}>
-            ↓
-          </button>
-        </span>
-      )}
       <button className="enlace" onClick={onRenombrar}>
         {accion}
       </button>

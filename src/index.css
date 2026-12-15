@@ -763,23 +763,12 @@ button.barra-fila {
 .item-ajuste > span {
   flex: 1;
 }
-/* Ajustes: subir o bajar un grupo; la flecha que no se puede usar queda apagada. */
-.item-ajuste > .orden-flechas {
+/* Grupos en Ajustes: la manija ≡ a la izquierda, del ancho justo. */
+.item-ajuste > .manija {
   flex: none;
-  display: flex;
-}
-.orden-flechas .icono {
-  min-width: 32px;
-  min-height: 32px;
-  font-size: var(--t-m);
-  font-weight: 700;
-  color: var(--birome);
 }
 .item-ajuste .peligro {
   align-self: center;
-}
-.orden-flechas .icono:disabled {
-  opacity: 0.25;
 }
 .interruptor {
   display: flex;
@@ -974,6 +963,72 @@ button.barra-fila {
 }
 .bienvenida p {
   margin: 0;
+}
+
+/* Botones de inicio: lo primero que se ve mientras no se eligió qué abre la app. */
+.inicio {
+  max-width: 420px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 32px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+.inicio h2 {
+  margin: 0;
+  font-size: var(--t-xl);
+  text-align: center;
+}
+.inicio-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.inicio-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.inicio-boton {
+  width: 100%;
+  aspect-ratio: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--renglon);
+  border-radius: 16px;
+  background: var(--hoja);
+  color: var(--birome);
+  font-size: var(--t-m);
+  font-weight: 600;
+  box-shadow: var(--sombra);
+}
+.inicio-boton span {
+  color: var(--tinta);
+}
+.inicio-boton:active {
+  background: var(--birome-suave);
+}
+.inicio-defecto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-s);
+  color: var(--lapiz);
+  min-height: 32px;
+}
+.inicio-defecto input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--birome);
+}
+.inicio .nota {
+  text-align: center;
 }
 
 /* ---------- Lista de compras ---------- */
@@ -1774,11 +1829,13 @@ button.compra-cab {
   user-select: none;
   -webkit-user-select: none;
 }
-.item-lista.arrastrando {
+.item-lista.arrastrando,
+.item-ajuste.arrastrando {
   background: var(--hoja);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
 }
-.item-lista.arrastrando .manija {
+.item-lista.arrastrando .manija,
+.item-ajuste.arrastrando .manija {
   cursor: grabbing;
   color: var(--birome);
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Avisos } from './app/Avisos'
 import { Bienvenida } from './app/Bienvenida'
+import { Inicio } from './app/Inicio'
 import { Pestanas, type Pestana } from './app/Pestanas'
 import { useAlertas } from './app/useAlertas'
 import { BotonLupa } from './components/Buscador'
@@ -16,6 +17,7 @@ import { useDatos } from './lib/datos'
 import { hayFiltrosMov, SIN_FILTROS_MOV, type FiltrosMov } from './lib/filtrosMov'
 import { cerrarListaPagada, compradoSinGasto, correccionDe, itemAPendiente, prefillDeItem, sincronizarItem } from './lib/gastoLista'
 import { SIN_FILTROS_LISTA, type FiltrosLista, type ItemLista } from './lib/listas'
+import { leerInicio, type Inicio as OpcionInicio } from './lib/inicio'
 import { pedirPersistencia } from './lib/respaldo'
 import { sesionAbierta } from './lib/sesion'
 import { Ajustes } from './screens/Ajustes'
@@ -39,19 +41,36 @@ interface Form {
 const invitacionUrl = () => new URLSearchParams(location.search).get('lista')
 const invitacionTareasUrl = () => new URLSearchParams(location.search).get('tareas')
 
-/** El ícono abre en "nuevo gasto"; el acceso directo ?nuevo=ingreso abre en ingreso; ?lista= abre la invitación. */
-function formInicial(): Form | null {
-  if (invitacionUrl() || invitacionTareasUrl()) return null
-  const p = new URLSearchParams(location.search).get('nuevo')
-  return { tipo: p === 'ingreso' ? 'ingreso' : 'gasto' }
+/**
+ * Cómo arranca la app. ?lista= / ?tareas= abren la invitación; el acceso directo ?nuevo=ingreso abre en ingreso.
+ * Si no, lo elegido en "Al abrir la app" (nuevo movimiento, calculadora, tareas o estadísticas) o, sin elegir,
+ * los botones de inicio.
+ */
+function arranque(): { form: Form | null; pestana: Pestana; calculadora: boolean; botones: boolean } {
+  const base = { form: null, pestana: 'movimientos' as Pestana, calculadora: false, botones: false }
+  if (invitacionUrl()) return { ...base, pestana: 'lista' }
+  if (invitacionTareasUrl()) return { ...base, pestana: 'tareas' }
+  const nuevo = new URLSearchParams(location.search).get('nuevo')
+  if (nuevo) return { ...base, form: { tipo: nuevo === 'ingreso' ? 'ingreso' : 'gasto' } }
+  return { ...base, ...abrirEn(leerInicio()) }
+}
+
+/** Lo que abre cada botón de inicio (sin elegir: los botones). */
+function abrirEn(op: OpcionInicio | null): { form?: Form; pestana?: Pestana; calculadora?: boolean; botones?: boolean } {
+  if (op === 'movimiento') return { form: { tipo: 'gasto' } }
+  if (op === 'calculadora') return { calculadora: true }
+  if (op === 'tareas') return { pestana: 'tareas' }
+  if (op === 'estadisticas') return { pestana: 'resumen' }
+  return { botones: true }
 }
 
 export default function App() {
   const datos = useDatos()
-  const [form, setForm] = useState<Form | null>(formInicial)
-  const [pestana, setPestana] = useState<Pestana>(() =>
-    invitacionUrl() ? 'lista' : invitacionTareasUrl() ? 'tareas' : 'movimientos',
-  )
+  const [inicial] = useState(arranque)
+  const [form, setForm] = useState<Form | null>(inicial.form)
+  const [pestana, setPestana] = useState<Pestana>(inicial.pestana)
+  // Los botones de inicio, mientras no se toque uno.
+  const [botones, setBotones] = useState(inicial.botones)
   const [invitacion, setInvitacionState] = useState(invitacionUrl)
   const [invitacionTareas, setInvitacionTareasState] = useState(invitacionTareasUrl)
   const [mes, setMes] = useState(() => claveMes(Date.now()))
@@ -59,7 +78,7 @@ export default function App() {
   const [pagando, setPagando] = useState<string | null>(null)
   // Cambio de moneda abierto: uno nuevo o el que se corrige.
   const [cambio, setCambio] = useState<Movimiento | 'nuevo' | null>(null)
-  const [calculadora, setCalculadora] = useState(false)
+  const [calculadora, setCalculadora] = useState(inicial.calculadora)
   const [, setVersionSesion] = useState(0)
   // Búsquedas: los filtros siguen aplicados aunque se cierre la lupa (testigo).
   const [buscandoMov, setBuscandoMov] = useState(false)
@@ -106,6 +125,20 @@ export default function App() {
 
   if (!datos) return null
   if (!datos.yo) return <Bienvenida />
+  if (botones)
+    return (
+      <div className="app">
+        <Inicio
+          onAbrir={(op) => {
+            const a = abrirEn(op)
+            if (a.form) setForm(a.form)
+            if (a.pestana) setPestana(a.pestana)
+            if (a.calculadora) setCalculadora(true)
+            setBotones(false)
+          }}
+        />
+      </div>
+    )
 
   // Compra en curso (gastos con lugar todavía sin pagar).
   const sesion = sesionAbierta()

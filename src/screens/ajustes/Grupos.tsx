@@ -2,6 +2,7 @@ import { getAjuste, setAjuste } from '../../db/db'
 import { avisar } from '../../lib/avisos'
 import { pedirTexto } from '../../lib/dialogos'
 import { CLAVE_GRUPOS, nuevoIdGrupo, type Grupo } from '../../lib/grupos'
+import { useArrastre } from '../../components/useArrastre'
 import { FilaEditable } from './Filas'
 
 // Se guardan enteros en un ajuste de este teléfono.
@@ -29,12 +30,12 @@ export function Grupos({ grupos }: { grupos: Grupo[] }) {
     })
   }
 
-  /** Cambia un grupo con el de al lado (d = -1 sube, 1 baja). */
-  function mover(i: number, d: -1 | 1) {
-    const gs = [...grupos]
-    ;[gs[i], gs[i + d]] = [gs[i + d], gs[i]]
+  // Se reordenan arrastrando la manija ≡ de cada fila, como los ítems de la lista.
+  const { arrastrando, estilo, manija } = useArrastre((desde, hasta) => {
+    const gs = grupos.filter((_, j) => j !== desde)
+    gs.splice(hasta, 0, grupos[desde])
     void guardarGrupos(gs)
-  }
+  })
 
   async function agregarGrupo() {
     const nombre = await pedirTexto({ titulo: 'Nuevo grupo', texto: 'Por ejemplo Verdulería o Limpieza.', boton: 'Agregar' })
@@ -45,7 +46,7 @@ export function Grupos({ grupos }: { grupos: Grupo[] }) {
   return (
     <div className="tarjeta">
       <h3>Grupos de la lista de compras</h3>
-      <p className="nota">El orden "Por grupos" de la lista sigue este recorrido del súper. Cambialo con las flechas.</p>
+      <p className="nota">El orden "Por grupos" de la lista sigue este recorrido del súper. Cambialo arrastrando ≡.</p>
       <ul className="lista">
         {grupos.map((g, i) => (
           <FilaEditable
@@ -53,9 +54,7 @@ export function Grupos({ grupos }: { grupos: Grupo[] }) {
             nombre={g.nombre}
             onRenombrar={() => renombrarGrupo(g)}
             onBorrar={() => borrarGrupo(g)}
-            conOrden
-            onSubir={i > 0 ? () => mover(i, -1) : undefined}
-            onBajar={i < grupos.length - 1 ? () => mover(i, 1) : undefined}
+            arrastre={grupos.length > 1 ? { arrastrando: arrastrando === i, estilo: estilo(i), manija: manija(i) } : undefined}
           />
         ))}
       </ul>

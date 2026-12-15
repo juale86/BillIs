@@ -13,7 +13,7 @@
 
 BillIs es una aplicación web progresiva (PWA) para Android. En casa, cualquiera anota lo que falta en una **lista de compras compartida**; en el súper, cada producto que metés al changuito se tilda cargando su precio, y quienes comparten la lista lo ven al instante. En la caja pagás la compra **una sola vez**, y lo que compraste ya quedó anotado como gasto, con tu parte si lo pagó otra persona.
 
-Alrededor de eso, es una libreta de gastos e ingresos con la menor fricción posible: el ícono abre directo en "nuevo gasto", el lugar y el pagador se recuerdan y el último precio de cada producto se precarga.
+Alrededor de eso, es una libreta de gastos e ingresos con la menor fricción posible: la app abre directo en lo que elijas (nuevo movimiento, calculadora, tareas o estadísticas), el lugar y el pagador se recuerdan y el último precio de cada producto se precarga.
 
 Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet son las **listas de compras** y las **tareas** compartidas, que usan Firebase.
 
@@ -34,7 +34,7 @@ Los gastos se guardan **solo en el teléfono**. Lo único que pasa por internet 
 - Dos campos fijos arriba, que no se van al desplazar la lista: **Agregar a la lista** (con cantidad, marca y grupo) y **Buscar y filtrar**, que busca entre lo pendiente y lo comprado y filtra por quién lo agregó.
 - **Agregar** pone el ítem arriba; **Agregar y comprar** además abre el gasto, para lo que encontrás en el súper sin tenerlo anotado.
 - Cada ítem en un renglón: producto, marca y cantidad (`x2`) pegados, igual que en Movimientos; los chips de grupo tienen todos el mismo ancho; tocarlo abre arriba el formulario con sus datos para corregirlos y la **✕** lo quita, con **Deshacer**.
-- Tres órdenes que se alternan con un botón: **manual** (arrastrando ≡, lo último primero), **alfabético** y **por grupos** de compra (Almacén, Bebidas, Frescos, Carnicería, Verdulería, Congelados, Mascotas, Limpieza, Herramientas). El grupo se adivina por el nombre, se corrige con un toque y se recuerda. Los grupos se renombran, borran, agregan y ordenan desde Ajustes.
+- Tres órdenes que se alternan con un botón: **manual** (arrastrando ≡, lo último primero), **alfabético** y **por grupos** de compra (Almacén, Bebidas, Frescos, Carnicería, Verdulería, Congelados, Mascotas, Limpieza, Herramientas). El grupo se adivina por el nombre, se corrige con un toque y se recuerda. Los grupos se renombran, borran, agregan y ordenan (arrastrando ≡) desde Ajustes.
 - El **círculo** de un ítem abre el formulario de gasto con todo precargado; al guardar pasa a **Comprados** con su monto, visible para todos. Los comprados van plegados bajo su título; al buscar o filtrar, los que coinciden se despliegan. Tocar un comprado abre su gasto y el botón − lo devuelve a pendientes.
 - El dueño **corrige lo que compró otro miembro** con el mismo formulario de gasto completo (en la lista con el lápiz, o en Movimientos tocando el renglón gris). Debajo de cada campo cambiado ve lo que había cargado esa persona, siempre contra lo primero que cargó; la corrección se aplica también al gasto en el teléfono de quien compró.
 - **Total** de la lista en vivo, siempre visible abajo; al lado, **Cerrar lista** la archiva y ofrece empezar otra con lo que quedó pendiente. También se cierra cuando el dueño paga la compra, y si quedó de otro día pregunta si empezar una nueva.
@@ -191,7 +191,7 @@ npm version minor --no-git-tag-version
 
 1. Abrí [juale86.github.io/BillIs](https://juale86.github.io/BillIs/) en Chrome.
 2. Menú ⋮ → **Agregar a pantalla principal**.
-3. El ícono abre directo en "nuevo gasto"; manteniéndolo apretado aparecen los accesos **Gasto** e **Ingreso**.
+3. La primera vez aparecen cuatro botones (Nuevo movimiento, Calculadora, Tareas, Estadísticas): marcá "Al abrir" debajo de uno para que la app abra siempre ahí (se cambia en Ajustes). Manteniendo apretado el ícono aparecen los accesos **Gasto** e **Ingreso**.
 
 La versión instalada se ve al final de **Ajustes** y se actualiza sola al abrir la app con conexión.
 

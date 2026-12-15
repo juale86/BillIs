@@ -3,6 +3,7 @@ import { pedirTexto } from '../lib/dialogos'
 import { fmtFecha, fmtHora } from '../lib/fecha'
 import { db } from '../db/db'
 import type { Datos } from '../lib/datos'
+import { guardarInicio, leerInicio, OPCIONES_INICIO, type Inicio } from '../lib/inicio'
 import { guardarTema, leerTema, type Tema } from '../lib/tema'
 import { Categorias, MediosDePago } from './ajustes/Catalogos'
 import { Etiquetas } from './ajustes/Etiquetas'
@@ -13,6 +14,7 @@ import { Respaldo } from './ajustes/Respaldo'
 export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () => void }) {
   const { yo, categorias, grupos } = datos
   const [tema, setTema] = useState<Tema>(leerTema)
+  const [inicio, setInicio] = useState(leerInicio)
 
   return (
     <section className="pantalla">
@@ -48,6 +50,28 @@ export function Ajustes({ datos, onRespaldo }: { datos: Datos; onRespaldo: () =>
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="tarjeta">
+        <h3>Al abrir la app</h3>
+        <label className="campo">
+          <select
+            aria-label="Al abrir la app"
+            value={inicio ?? ''}
+            onChange={(e) => {
+              const v = (e.target.value || null) as Inicio | null
+              setInicio(v)
+              guardarInicio(v)
+            }}
+          >
+            <option value="">Mostrar los botones</option>
+            {OPCIONES_INICIO.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.etiqueta}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <Monedas datos={datos} />

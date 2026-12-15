@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { IconoLapiz } from '../../components/IconoLapiz'
+import { Manija } from '../../components/Manija'
 import { NombreItem } from '../../components/NombreItem'
 import type { useArrastre } from '../../components/useArrastre'
 import type { Movimiento } from '../../db/types'
@@ -46,11 +47,7 @@ export function FilaPendiente(props: PropsPendiente) {
   return (
     <li className={'item-lista' + (arrastre?.arrastrando ? ' arrastrando' : '')} style={arrastre?.estilo}>
       {arrastre && (
-        <span className="manija" role="button" aria-label={`Mover ${it.nombre}`} {...arrastre.manija}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M3 6.5h12M3 11.5h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          </svg>
-        </span>
+        <Manija nombre={it.nombre} props={arrastre.manija} />
       )}
       <button
         className="tilde"

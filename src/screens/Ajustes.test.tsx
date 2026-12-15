@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { userEvent } from 'vitest/browser'
 import { db, getAjuste } from '../db/db'
 import { registrarAvisos, type Aviso } from '../lib/avisos'
 import { CLAVE_COTIZACIONES, type Cotizaciones } from '../lib/conversor'
@@ -66,15 +67,14 @@ test('una etiqueta nueva se renombra y se fija para los gastos nuevos', async ()
   await expect.element(pantalla.getByRole('button', { name: 'Dejar de fijar Brasil 2027' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('las flechas cambian el orden de los grupos; el primero no sube', async () => {
+test('los grupos se reordenan arrastrando su manija', async () => {
   const pantalla = await abrir()
   const orden = async () => (await getAjuste<Grupo[] | null>(CLAVE_GRUPOS, null))?.map((g) => g.id).slice(0, 3)
-  await expect.element(pantalla.getByRole('button', { name: /^Subir Almacén/ })).toBeDisabled()
-
-  await pantalla.getByRole('button', { name: /^Bajar Almacén/ }).click()
+  const manija = pantalla.getByRole('button', { name: /^Mover Almacén/ })
+  await expect.element(manija).toBeInTheDocument()
+  // Un arrastre de verdad (mouse de Playwright): soltar Almacén sobre la mitad de arriba de Frescos lo deja antes de él.
+  await userEvent.dragAndDrop(manija, pantalla.getByRole('button', { name: /^Mover Frescos/ }), { targetPosition: { x: 10, y: 4 } })
   await expect.poll(orden).toEqual(['bebidas', 'almacen', 'frescos'])
-  await pantalla.getByRole('button', { name: /^Subir Frescos/ }).click()
-  await expect.poll(orden).toEqual(['bebidas', 'frescos', 'almacen'])
 })
 
 test('otra moneda se busca por nombre, queda para cargar y trae su cotización de hoy', async () => {

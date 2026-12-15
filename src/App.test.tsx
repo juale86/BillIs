@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { guardarInicio, leerInicio } from './lib/inicio'
 import App from './App'
 import { Dialogos } from './components/Dialogos'
 import { db } from './db/db'
@@ -44,6 +45,8 @@ beforeEach(async () => {
   Object.values(lc).forEach((f) => f.mockClear())
   history.replaceState(null, '', location.pathname)
   await baseNueva()
+  // Como un teléfono que eligió abrir en "Nuevo movimiento" (sin elegir aparecen los botones de inicio).
+  guardarInicio('movimiento')
 })
 
 /** La app como en main.tsx; arranca en el formulario de gasto, como el ícono del teléfono. */
@@ -60,6 +63,16 @@ async function abrir() {
 const monto = (s: string) => new RegExp(s.replace(/[$.]/g, (c) => `\\${c}`).replaceAll(' ', '\\s'))
 
 describe('App', () => {
+  test('sin elegir qué abrir muestra los botones; "Al abrir" lo recuerda y Calculadora la abre', async () => {
+    guardarInicio(null)
+    const pantalla = await abrir()
+    await pantalla.getByRole('radio', { name: 'Abrir siempre en Calculadora' }).click()
+    expect(leerInicio()).toBe('calculadora')
+    await expect.element(pantalla.getByText(/La próxima vez la app abre directo en Calculadora/)).toBeVisible()
+    await pantalla.getByRole('button', { name: 'Calculadora' }).click()
+    await expect.element(pantalla.getByRole('button', { name: 'Calculadora' })).toHaveAttribute('aria-current', 'true')
+  })
+
   test('arranca en el formulario de gasto; al cerrarlo se ven Movimientos y las pestañas', async () => {
     const pantalla = await abrir()
     await expect.element(pantalla.getByLabelText('Producto')).toBeVisible()
